@@ -33,7 +33,7 @@ export interface DebugContext {
   /** Error object or message if applicable */
   error?: Error | unknown;
   /** Additional contextual information */
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
   /** Fallback behavior or recovery action taken */
   fallback?: string;
   /** Custom severity level for debugging */

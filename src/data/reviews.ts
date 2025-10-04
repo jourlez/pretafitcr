@@ -8,34 +8,42 @@ export interface Review {
   date: string;
 }
 
+// Interface for validation result with error details
+interface InvalidReviewResult {
+  review: unknown;
+  issues: string[];
+}
+
 // Validation function for review data
-export function validateReview(review: any): review is Review {
+export function validateReview(review: unknown): review is Review {
   if (!review || typeof review !== 'object') {
     return false;
   }
 
+  const obj = review as Record<string, unknown>;
+
   return (
-    typeof review.id === 'string' &&
-    review.id.trim().length > 0 &&
-    typeof review.name === 'string' &&
-    review.name.trim().length > 0 &&
-    typeof review.rating === 'number' &&
-    review.rating >= 1 &&
-    review.rating <= 5 &&
-    typeof review.text === 'string' &&
-    review.text.trim().length > 0 &&
-    typeof review.date === 'string' &&
-    review.date.trim().length > 0
+    typeof obj.id === 'string' &&
+    obj.id.trim().length > 0 &&
+    typeof obj.name === 'string' &&
+    obj.name.trim().length > 0 &&
+    typeof obj.rating === 'number' &&
+    obj.rating >= 1 &&
+    obj.rating <= 5 &&
+    typeof obj.text === 'string' &&
+    obj.text.trim().length > 0 &&
+    typeof obj.date === 'string' &&
+    obj.date.trim().length > 0
   );
 }
 
 // Function to get validated reviews with detailed validation results
 export function getValidatedReviews(): {
   reviews: Review[];
-  invalidReviews: any[];
+  invalidReviews: InvalidReviewResult[];
 } {
   const validReviews: Review[] = [];
-  const invalidReviews: any[] = [];
+  const invalidReviews: InvalidReviewResult[] = [];
 
   reviews.forEach(review => {
     const isValid = validateReview(review);
@@ -53,7 +61,7 @@ export function getValidatedReviews(): {
 }
 
 // Helper function to identify specific validation issues
-function getValidationIssues(review: any): string[] {
+function getValidationIssues(review: unknown): string[] {
   const issues: string[] = [];
 
   if (!review || typeof review !== 'object') {
@@ -61,23 +69,21 @@ function getValidationIssues(review: any): string[] {
     return issues;
   }
 
-  if (typeof review.id !== 'string' || !review.id.trim()) {
+  const obj = review as Record<string, unknown>;
+
+  if (typeof obj.id !== 'string' || !obj.id.trim()) {
     issues.push('Invalid or empty id');
   }
-  if (typeof review.name !== 'string' || !review.name.trim()) {
+  if (typeof obj.name !== 'string' || !obj.name.trim()) {
     issues.push('Invalid or empty name');
   }
-  if (
-    typeof review.rating !== 'number' ||
-    review.rating < 1 ||
-    review.rating > 5
-  ) {
+  if (typeof obj.rating !== 'number' || obj.rating < 1 || obj.rating > 5) {
     issues.push('Invalid rating (must be 1-5)');
   }
-  if (typeof review.text !== 'string' || !review.text.trim()) {
+  if (typeof obj.text !== 'string' || !obj.text.trim()) {
     issues.push('Invalid or empty text');
   }
-  if (typeof review.date !== 'string' || !review.date.trim()) {
+  if (typeof obj.date !== 'string' || !obj.date.trim()) {
     issues.push('Invalid or empty date');
   }
 

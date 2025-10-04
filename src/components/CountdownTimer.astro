@@ -19,22 +19,11 @@ export interface Props {
 
 const {
   title = 'Tiempo restante para el evento',
-  subtitle = '⚡ NO TE LO PIERDAS ⚡',
   targetDay = 'friday',
   targetHour = 19, // 7 PM
   timezone = 'America/Costa_Rica',
   eventMessage = '¡El evento ya comenzó! 🎉',
 } = Astro.props;
-
-const dayMap = {
-  sunday: 0,
-  monday: 1,
-  tuesday: 2,
-  wednesday: 3,
-  thursday: 4,
-  friday: 5,
-  saturday: 6,
-};
 ---
 
 <div class="countdown-container">
@@ -90,7 +79,7 @@ const dayMap = {
   )
 }
 
-<script define:vars={{ targetDay, targetHour, timezone, eventMessage }}>
+<script is:inline define:vars={{ targetDay, targetHour, timezone }}>
   function initCountdown() {
     const dayMap = {
       sunday: 0,
@@ -109,7 +98,7 @@ const dayMap = {
         // Validate inputs
         if (
           !timezone ||
-          !dayMap.hasOwnProperty(targetDay) ||
+          !Object.hasOwn(dayMap, targetDay) ||
           typeof targetHour !== 'number'
         ) {
           throw new Error('Invalid configuration parameters');
@@ -121,7 +110,7 @@ const dayMap = {
           nowInTimezone = new Date(
             now.toLocaleString('en-US', { timeZone: timezone })
           );
-        } catch (timezoneError) {
+        } catch {
           // Fallback to local time on timezone error
           nowInTimezone = new Date(now);
         }
@@ -152,7 +141,7 @@ const dayMap = {
         const timezoneOffset =
           nowInTimezone.getTimezoneOffset() - now.getTimezoneOffset();
         return new Date(nextTarget.getTime() - timezoneOffset * 60 * 1000);
-      } catch (error) {
+      } catch {
         // Fallback: return date one week from now at target hour
         const fallbackDate = new Date();
         fallbackDate.setDate(fallbackDate.getDate() + 7);
@@ -208,7 +197,7 @@ const dayMap = {
           minutesEl.textContent = minutes.toString().padStart(2, '0');
         if (secondsEl)
           secondsEl.textContent = seconds.toString().padStart(2, '0');
-      } catch (error) {
+      } catch {
         showError();
       }
     }
@@ -220,7 +209,7 @@ const dayMap = {
 
       // Cleanup function for when component is removed
       return () => clearInterval(interval);
-    } catch (error) {
+    } catch {
       showError();
     }
   }
@@ -229,7 +218,7 @@ const dayMap = {
   function safeInitCountdown() {
     try {
       initCountdown();
-    } catch (error) {
+    } catch {
       const errorMessageEl = document.getElementById('error-message');
       if (errorMessageEl) errorMessageEl.style.display = 'block';
     }

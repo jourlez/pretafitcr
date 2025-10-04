@@ -238,7 +238,7 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
           if (!iframe.contentDocument && !iframe.contentWindow?.document) {
             handleMapError();
           }
-        } catch (error) {
+        } catch {
           handleMapError();
         }
       }, 10000); // 10 second timeout

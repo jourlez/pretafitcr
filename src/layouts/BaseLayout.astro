@@ -75,8 +75,9 @@ const structuredData = generateStructuredData(baseUrl);
 
     <!-- JSON-LD Structured Data -->
     <script
+      is:inline
       type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
+      set:text={JSON.stringify(structuredData)}
     />
 
     <link rel="icon" type="image/jpeg" href="/images/logo-pretafit.jpeg" />
