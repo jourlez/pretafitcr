@@ -14,6 +14,9 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SENTRY_RELEASE: ${{ github.sha }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,6 +38,38 @@ jobs:
 
       - name: Build site
         run: npm run build
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_RELEASE: ${{ env.SENTRY_RELEASE }}
+          NODE_ENV: production
+
+      - name: Create Sentry Release
+        if: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          # Install Sentry CLI
+          npm install -g @sentry/cli
+          
+          # Create new release
+          sentry-cli releases new $SENTRY_RELEASE
+          
+          # Set release metadata
+          sentry-cli releases set-commits $SENTRY_RELEASE --auto
+          
+          # Upload source maps
+          sentry-cli releases files $SENTRY_RELEASE upload-sourcemaps ./dist \
+            --url-prefix '~/' \
+            --rewrite \
+            --strip-common-prefix
+          
+          # Finalize release
+          sentry-cli releases finalize $SENTRY_RELEASE
+          
+          echo "✅ Sentry release $SENTRY_RELEASE created with source maps"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -51,3 +86,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Deploy Sentry Release
+        if: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          # Install Sentry CLI
+          npm install -g @sentry/cli
+          
+          # Deploy release (mark as deployed)
+          sentry-cli releases deploys $SENTRY_RELEASE new --env production
+          
+          echo "🚀 Sentry release $SENTRY_RELEASE deployed to production"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_RELEASE: ${{ github.sha }}

@@ -1,5 +1,11 @@
 ---
-import { generateStructuredData } from '../data/businessInfo';
+import {
+  generateStructuredData,
+  generateWebPageSchema,
+  generateBreadcrumbSchema,
+  type BreadcrumbItem,
+} from '../data/businessInfo';
+import logoImage from '../assets/images/logo-pretafit.webp';
 
 interface Props {
   title?: string;
@@ -7,19 +13,30 @@ interface Props {
   image?: string;
   url?: string;
   type?: string;
+  breadcrumbs?: BreadcrumbItem[];
 }
 const {
   title = 'Preta Fit | CrossFit · BJJ · Comunidad',
   description = 'Box líder en Jacó con programas de CrossFit, Brazilian Jiu-Jitsu y Wellness.',
-  image = '/images/logo-pretafit.jpeg',
+  image = logoImage.src,
   url = Astro.url.href,
   type = 'website',
+  breadcrumbs,
 } = Astro.props;
 
 const baseUrl = Astro.site?.href || 'https://pretafitcr.com';
 const canonicalURL = new URL(Astro.url.pathname, baseUrl);
 const fullImageURL = new URL(image, baseUrl).href;
 const structuredData = generateStructuredData(baseUrl);
+const webPageSchema = generateWebPageSchema(
+  title,
+  description,
+  Astro.url.pathname,
+  baseUrl
+);
+const breadcrumbSchema = breadcrumbs
+  ? generateBreadcrumbSchema(breadcrumbs, baseUrl)
+  : null;
 ---
 
 <!doctype html>
@@ -61,16 +78,41 @@ const structuredData = generateStructuredData(baseUrl);
     <meta name="twitter:site" content="@pretafitjaco" />
     <meta name="twitter:creator" content="@pretafitjaco" />
 
-    <!-- Additional SEO -->
-    <meta name="robots" content="index, follow" />
+    <!-- Additional SEO Meta Tags -->
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
     <meta name="author" content="Preta Fit Jacó" />
     <meta name="language" content="Spanish" />
     <meta name="theme-color" content="#000000" />
+    <meta name="application-name" content="Preta Fit Jacó" />
+    <meta name="apple-mobile-web-app-title" content="Preta Fit" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+
+    <!-- Search Engine Verification -->
+    <meta
+      name="google-site-verification"
+      content="REPLACE_WITH_ACTUAL_VERIFICATION_CODE"
+    />
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Alternative language versions (hreflang) -->
+    <link rel="alternate" hreflang="es-cr" href={canonicalURL.href} />
+    <link rel="alternate" hreflang="es" href={canonicalURL.href} />
+    <link rel="alternate" hreflang="x-default" href={canonicalURL.href} />
 
     <!-- Local Business Keywords -->
     <meta
       name="keywords"
-      content="CrossFit Jacó, gimnasio Jacó, Brazilian Jiu-Jitsu Costa Rica, fitness Jacó, box CrossFit Puntarenas, entrenamiento funcional Jacó"
+      content="CrossFit Jacó, gimnasio Jacó, Brazilian Jiu-Jitsu Costa Rica, fitness Jacó, box CrossFit Puntarenas, entrenamiento funcional Jacó, gym Jacó, clases CrossFit, BJJ Costa Rica, fitness center Puntarenas"
     />
 
     <!-- JSON-LD Structured Data -->
@@ -79,20 +121,98 @@ const structuredData = generateStructuredData(baseUrl);
       type="application/ld+json"
       set:text={JSON.stringify(structuredData)}
     />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:text={JSON.stringify(webPageSchema)}
+    />
+    {
+      breadcrumbSchema && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:text={JSON.stringify(breadcrumbSchema)}
+        />
+      )
+    }
 
-    <link rel="icon" type="image/jpeg" href="/images/logo-pretafit.jpeg" />
+    <!-- Favicon - PretaFit Logo -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/android-chrome-192x192.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="512x512"
+      href="/android-chrome-512x512.png"
+    />
+    <link rel="shortcut icon" href="/favicon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/theme.css" />
+
+    <!-- Native CSS View Transitions (Chrome 126+, Edge 126+, Safari 18+) -->
+    <!-- Zero JavaScript, CSP-compatible, progressive enhancement -->
+    <style is:global>
+      @view-transition {
+        navigation: auto;
+      }
+
+      /* Smooth cross-fade animation */
+      ::view-transition-old(root) {
+        animation: fade-out 0.25s ease-out;
+      }
+
+      ::view-transition-new(root) {
+        animation: fade-in 0.25s ease-in;
+      }
+
+      @keyframes fade-out {
+        to {
+          opacity: 0;
+        }
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+      }
+
+      /* Respect reduced motion preferences */
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
     <!-- Skip to content link for keyboard navigation -->
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
+    <!-- ARIA live region for screen reader announcements -->
+    <div
+      id="aria-live-region"
+      class="sr-only"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+    </div>
+
     <slot name="header" />
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" role="main" tabindex="-1">
       <slot />
     </main>
     <slot name="footer" />
@@ -152,6 +272,36 @@ const structuredData = generateStructuredData(baseUrl);
             expanded ? 'false' : 'true'
           );
         });
+      }
+
+      // Initialize lazy loading for images and components (critical)
+      import { initLazyLoading } from '../utils/lazyLoading';
+      initLazyLoading();
+
+      // Defer performance monitoring to reduce initial bundle size
+      if (import.meta.env.PROD) {
+        setTimeout(() => {
+          import('../utils/webVitals').then(({ initPerformanceMonitoring }) => {
+            initPerformanceMonitoring();
+          });
+        }, 2000);
+      } else {
+        // Load immediately in development
+        import('../utils/webVitals').then(({ initPerformanceMonitoring }) => {
+          initPerformanceMonitoring();
+        });
+      }
+
+      // Register Service Worker for caching
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .then(() => {
+            // Service Worker registered successfully
+          })
+          .catch(() => {
+            // Service Worker registration failed silently
+          });
       }
     </script>
   </body>

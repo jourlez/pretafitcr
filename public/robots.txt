@@ -1,3 +1,14 @@
 User-agent: *
 Allow: /
-Sitemap: https://pretafitcr.com/sitemap.xml
+Disallow: /api/
+Disallow: /_astro/
+Disallow: /*.json$
+
+Sitemap: https://pretafitcr.com/sitemap-index.xml
+
+# Google-specific
+User-agent: Googlebot
+Allow: /
+
+# Respect crawl rate
+Crawl-delay: 1

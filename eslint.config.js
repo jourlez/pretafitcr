@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
+import globals from 'globals';
 
 export default [
   // Base configurations
@@ -8,8 +9,9 @@ export default [
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
 
-  // Global settings
+  // Global settings for most files
   {
+    files: ['**/*.{js,mjs,ts,astro}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -28,10 +30,72 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
 
       // General code quality
-      'no-console': 'warn',
+      'no-console': ['error'],
       'no-debugger': 'error',
       'prefer-const': 'error',
       'no-var': 'error',
+    },
+  },
+
+  // Service Worker specific configuration
+  {
+    files: ['public/sw.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        clients: 'readonly',
+        fetch: 'readonly',
+        Response: 'readonly',
+        URL: 'readonly',
+        console: 'readonly',
+      },
+    },
+    rules: {
+      'no-console': 'warn',
+      '@typescript-eslint/no-unused-vars': 'off',
+      'no-undef': 'error',
+    },
+  },
+
+  // Node.js scripts configuration
+  {
+    files: ['scripts/*.js', 'scripts/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+      'no-undef': 'off',
+      'no-console': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
+
+  // Test files configuration - allow console.log for debugging
+  {
+    files: [
+      'tests/**/*.ts',
+      'tests/**/*.spec.ts',
+      'src/utils/__tests__/**/*.ts',
+    ],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+
+  // Debug test files configuration - also allow 'any' types
+  {
+    files: ['tests/debug/**/*.ts'],
+    rules: {
+      'no-console': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
 
@@ -41,6 +105,7 @@ export default [
     rules: {
       'astro/no-set-html-directive': 'error',
       'astro/no-unused-define-vars-in-style': 'error',
+      'no-console': ['error'],
     },
   },
 
@@ -51,6 +116,8 @@ export default [
       'node_modules/',
       '.astro/',
       'coverage/',
+      'playwright-report/',
+      'test-results/',
       '*.config.js',
       '*.config.mjs',
     ],

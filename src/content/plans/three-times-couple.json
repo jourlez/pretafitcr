@@ -1,0 +1,14 @@
+{
+  "id": "three-times-couple",
+  "name": "Paquete 3 veces por semana - precio para parejas",
+  "price": 62.0,
+  "sessionsPerWeek": 3,
+  "validity": "1 Mes",
+  "isCouplePrice": true,
+  "features": [
+    "Clases Grupales",
+    "Válido por 1 mes",
+    "3 reservaciones por semana",
+    "Precio especial para parejas"
+  ]
+}

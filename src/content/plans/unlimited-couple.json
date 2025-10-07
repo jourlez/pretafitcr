@@ -1,0 +1,14 @@
+{
+  "id": "unlimited-couple",
+  "name": "Paquete ilimitado - precio para parejas",
+  "price": 90.0,
+  "sessionsPerWeek": 6,
+  "validity": "1 Mes",
+  "isCouplePrice": true,
+  "features": [
+    "Clases Grupales",
+    "Válido por 1 mes",
+    "6 reservaciones por semana",
+    "Precio especial para parejas"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "unlimited",
+  "name": "Paquete ilimitado",
+  "price": 100.0,
+  "sessionsPerWeek": 6,
+  "validity": "1 Mes",
+  "features": [
+    "Clases Grupales",
+    "Válido por 1 mes",
+    "6 reservaciones por semana"
+  ]
+}

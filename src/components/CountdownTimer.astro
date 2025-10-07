@@ -47,11 +47,11 @@ const {
         <label>Segundos</label>
       </div>
     </div>
-    <div id="error-message" class="error-message" style="display:none">
+    <div id="error-message" class="error-message event-message-hidden">
       No se pudo cargar el tiempo restante. El evento se realizará según lo
       programado.
     </div>
-    <div id="event-message" class="event-message" style="display:none">
+    <div id="event-message" class="event-message event-message-hidden">
       {eventMessage}
     </div>
   </div>
@@ -154,8 +154,11 @@ const {
       const countdownEl = document.getElementById('countdown');
       const errorMessageEl = document.getElementById('error-message');
 
-      if (countdownEl) countdownEl.style.display = 'none';
-      if (errorMessageEl) errorMessageEl.style.display = 'block';
+      if (countdownEl) countdownEl.classList.add('hidden');
+      if (errorMessageEl) {
+        errorMessageEl.classList.remove('event-message-hidden');
+        errorMessageEl.classList.add('block');
+      }
     }
 
     function updateCountdown() {
@@ -169,8 +172,11 @@ const {
 
         if (timeDiff <= 0) {
           // Event has started or passed
-          if (countdownEl) countdownEl.style.display = 'none';
-          if (eventMessageEl) eventMessageEl.style.display = 'block';
+          if (countdownEl) countdownEl.classList.add('hidden');
+          if (eventMessageEl) {
+            eventMessageEl.classList.remove('event-message-hidden');
+            eventMessageEl.classList.add('block');
+          }
           return;
         }
 
@@ -220,7 +226,10 @@ const {
       initCountdown();
     } catch {
       const errorMessageEl = document.getElementById('error-message');
-      if (errorMessageEl) errorMessageEl.style.display = 'block';
+      if (errorMessageEl) {
+        errorMessageEl.classList.remove('event-message-hidden');
+        errorMessageEl.classList.add('block');
+      }
     }
   }
 

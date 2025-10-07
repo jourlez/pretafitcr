@@ -1,8 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import OptimizedImage from '../OptimizedImage.astro';
 
-// Import instructor image for optimization
-import vanessaVargas from '../../../public/images/vanessa-vargas.jpeg';
+// Import instructor image from src/assets for Astro optimization
+import vanessaVargas from '../../assets/images/vanessa-vargas.webp';
 ---
 
 <section id="instructor" class="section">
@@ -12,13 +12,12 @@ import vanessaVargas from '../../../public/images/vanessa-vargas.jpeg';
 
     <div class="instructor-spotlight">
       <figure class="instructor-figure">
-        <Image
+        <OptimizedImage
           src={vanessaVargas}
           alt="Vanessa Vargas, segunda cinta negra de BJJ del país y instructora certificada de CrossFit nivel 1 y 2"
           width={400}
           height={500}
-          quality={85}
-          format="webp"
+          preset="content"
           loading="lazy"
         />
       </figure>
@@ -83,19 +82,19 @@ import vanessaVargas from '../../../public/images/vanessa-vargas.jpeg';
 
   .instructor-content h3 {
     margin: 0 0 0.5rem 0;
-    color: #1f2937;
+    color: var(--ink);
     font-size: 2rem;
   }
 
   .instructor-title {
-    color: #ff6a2a;
+    color: var(--brand);
     font-weight: 600;
     font-size: 1.1rem;
     margin-bottom: 1.5rem;
   }
 
   .instructor-bio {
-    color: #6b7280;
+    color: var(--muted);
     line-height: 1.7;
     margin-bottom: 2rem;
     font-size: 1.1rem;
@@ -123,7 +122,7 @@ import vanessaVargas from '../../../public/images/vanessa-vargas.jpeg';
     content: '★';
     position: absolute;
     left: 0;
-    color: #ff6a2a;
+    color: var(--brand);
     font-weight: bold;
     font-size: 1.2rem;
   }
@@ -132,7 +131,7 @@ import vanessaVargas from '../../../public/images/vanessa-vargas.jpeg';
     background: #f9fafb;
     padding: 1.5rem;
     border-radius: 8px;
-    border-left: 4px solid #ff6a2a;
+    border-left: 4px solid var(--brand);
   }
 
   .instructor-quote blockquote {

@@ -1,18 +1,33 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import OptimizedImage from '../components/OptimizedImage.astro';
 import PlansCrossFit from '../components/sections/PlansCrossFit.astro';
 import Schedule from '../components/sections/Schedule.astro';
+import { generateServiceSchema } from '../data/businessInfo';
 
-// Import images
-import levantamientoCrossfit from '../../public/images/levantamiento-crossfit.jpg';
+// Import images from src/assets for Astro optimization
+import levantamientoCrossfit from '../assets/images/levantamiento-crossfit.webp';
+
+// Generate CrossFit service schema
+const crossfitServiceSchema = generateServiceSchema(
+  'CrossFit Jacó',
+  'Entrenamiento funcional de alta intensidad con movimientos olímpicos, cardio y fuerza. Clases dirigidas por entrenadores certificados para todos los niveles en Jacó, Costa Rica.'
+);
+
+// CrossFit-specific breadcrumbs
+const breadcrumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'CrossFit', url: '/crossfit/' },
+];
 ---
 
 <BaseLayout
-  title="CrossFit | Preta Fit Jacó"
-  description="Clases de CrossFit en Jacó, Costa Rica. Horarios, planes y precios. Box líder con entrenadores certificados."
+  title="CrossFit en Jacó | Preta Fit - Entrenamiento Funcional de Alta Intensidad"
+  description="🏋️ Clases de CrossFit en Jacó, Costa Rica. Entrenadores certificados, horarios flexibles, planes accesibles. Box líder en fitness funcional. ¡Únete a nuestra comunidad!"
+  type="webpage"
+  breadcrumbs={breadcrumbs}
 >
   <Header slot="header" />
 
@@ -66,13 +81,12 @@ import levantamientoCrossfit from '../../public/images/levantamiento-crossfit.jp
           </div>
         </div>
         <div class="content-image">
-          <Image
+          <OptimizedImage
             src={levantamientoCrossfit}
             alt="Entrenamiento de fuerza CrossFit - Levantamiento de pesas en Preta Fit Jacó"
             width={600}
             height={400}
-            quality={80}
-            format="webp"
+            preset="content"
             loading="lazy"
           />
         </div>
@@ -225,3 +239,10 @@ import levantamientoCrossfit from '../../public/images/levantamiento-crossfit.jp
     }
   }
 </style>
+
+<!-- CrossFit Service Schema -->
+<script
+  is:inline
+  type="application/ld+json"
+  set:text={JSON.stringify(crossfitServiceSchema)}
+/>

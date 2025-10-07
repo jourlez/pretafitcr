@@ -1,34 +1,48 @@
 ---
 import { Debug } from 'astro:components';
 import { formatDebugData } from '../../utils/debug';
-import { plans } from '../../data/plansCrossFit';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { logger } from '../../utils/logger';
+
+// Define type alias for plan data
+type PlanData = CollectionEntry<'plans'>['data'];
 
 // Validate plans data with fallback
-let validatedPlans;
+let validatedPlans: PlanData[];
 let debugData = null;
 
 try {
-  validatedPlans = plans;
-  if (
-    !validatedPlans ||
-    !Array.isArray(validatedPlans) ||
-    validatedPlans.length === 0
-  ) {
+  const plansCollection = await getCollection('plans');
+  validatedPlans = plansCollection.map(
+    (entry: CollectionEntry<'plans'>) => entry.data
+  );
+
+  if (!validatedPlans || validatedPlans.length === 0) {
     throw new Error('Invalid or empty plans data');
   }
 } catch (error) {
+  // Log error to Pino with Sentry integration
+  logger.error(
+    {
+      err: error,
+      component: 'PlansCrossFit',
+      operation: 'plans_loading_error',
+    },
+    'Failed to load plans data, using fallback'
+  );
+
   debugData = formatDebugData({
     component: 'PlansCrossFit',
     operation: 'plans_loading_error',
     context: {
       error: error instanceof Error ? error.message : 'Unknown error',
-      originalPlansExists: !!plans,
-      originalPlansLength: Array.isArray(plans) ? plans.length : 0,
       fallbackAction: 'Using default plan',
       fallbackPlanId: 'fallback-plan',
     },
     severity: 'error',
   });
+
   // Provide fallback plan data
   validatedPlans = [
     {
@@ -71,7 +85,7 @@ try {
               </tr>
             </thead>
             <tbody>
-              {validatedPlans.map((plan, index) => (
+              {validatedPlans.map((plan, index: number) => (
                 <tr
                   class="plan-row"
                   data-popular={plan.popular}

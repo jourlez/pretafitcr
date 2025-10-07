@@ -1,0 +1,61 @@
+# Dependabot configuration for automated dependency updates
+version: 2
+updates:
+  # NPM dependencies
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 10
+    assignees:
+      - "maintainer"
+    reviewers:
+      - "maintainer"
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "automated"
+    # Group updates by type
+    groups:
+      astro:
+        patterns:
+          - "astro*"
+          - "@astrojs/*"
+      vitest:
+        patterns:
+          - "vitest*"
+          - "@vitest/*"
+      playwright:
+        patterns:
+          - "playwright*"
+          - "@playwright/*"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+      types:
+        patterns:
+          - "@types/*"
+    # Security updates should be merged automatically
+    auto-merge:
+      dependency-type: "security-updates"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    labels:
+      - "github-actions"
+      - "automated"

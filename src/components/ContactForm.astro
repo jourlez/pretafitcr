@@ -1,0 +1,471 @@
+---
+/**
+ * ContactForm Component
+ *
+ * Accessible, validated contact form with CSRF protection and rate limiting.
+ * Uses Google Forms for form submissions (free, no limits).
+ *
+ * Configuration: Set PUBLIC_GOOGLE_FORM_URL environment variable
+ * Create a Google Form and use its submission URL
+ */
+---
+
+<section id="contact-form" class="section">
+  <div class="container">
+    <div class="overline">Contáctanos</div>
+    <h2 class="h2">Envíanos un mensaje</h2>
+    <p class="subtle text-secondary-centered mb-2rem">
+      ¿Tienes preguntas sobre nuestras clases, horarios o precios? Déjanos tu
+      mensaje y te responderemos lo antes posible.
+    </p>
+
+    <form
+      id="contact-form-element"
+      class="contact-form"
+      novalidate
+      aria-labelledby="contact-form-heading"
+    >
+      <!-- Honeypot field for spam prevention (hidden from users) -->
+      <input
+        type="text"
+        name="_gotcha"
+        id="gotcha"
+        tabindex="-1"
+        autocomplete="off"
+        class="honeypot-field"
+        aria-hidden="true"
+      />
+
+      <div class="form-group">
+        <label for="contact-name" class="form-label">
+          Nombre <span class="required" aria-label="requerido">*</span>
+        </label>
+        <input
+          type="text"
+          id="contact-name"
+          name="name"
+          required
+          minlength="2"
+          maxlength="100"
+          class="form-input"
+          aria-describedby="name-error"
+          aria-invalid="false"
+        />
+        <span id="name-error" class="form-error" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="contact-email" class="form-label">
+          Email <span class="required" aria-label="requerido">*</span>
+        </label>
+        <input
+          type="email"
+          id="contact-email"
+          name="email"
+          required
+          class="form-input"
+          aria-describedby="email-error"
+          aria-invalid="false"
+        />
+        <span id="email-error" class="form-error" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="contact-phone" class="form-label">
+          Teléfono <span class="optional">(opcional)</span>
+        </label>
+        <input
+          type="tel"
+          id="contact-phone"
+          name="phone"
+          class="form-input"
+          placeholder="+506 1234-5678"
+          aria-describedby="phone-error"
+        />
+        <span id="phone-error" class="form-error" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="contact-message" class="form-label">
+          Mensaje <span class="required" aria-label="requerido">*</span>
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          required
+          minlength="10"
+          maxlength="1000"
+          rows="5"
+          class="form-input"
+          aria-describedby="message-error message-count"
+          aria-invalid="false"></textarea>
+        <div class="form-footer">
+          <span id="message-error" class="form-error" role="alert"></span>
+          <span id="message-count" class="form-count" aria-live="polite"
+            >0 / 1000</span
+          >
+        </div>
+      </div>
+
+      <div
+        id="form-status"
+        class="form-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="submit-button">
+        Enviar mensaje
+      </button>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact-form {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .required {
+    color: var(--brand);
+  }
+
+  .optional {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(255, 106, 42, 0.1);
+  }
+
+  .form-input[aria-invalid='true'] {
+    border-color: #ef4444;
+  }
+
+  .form-input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  }
+
+  .form-error {
+    display: block;
+    margin-top: 0.25rem;
+    color: #ef4444;
+    font-size: 0.875rem;
+    min-height: 1.25rem;
+  }
+
+  .form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-count {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .form-status {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .form-status.success {
+    background: #10b981;
+    color: white;
+  }
+
+  .form-status.error {
+    background: #ef4444;
+    color: white;
+  }
+
+  .form-status:empty {
+    display: none;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: var(--brand-hover, #e55a25);
+    transform: translateY(-2px);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  import {
+    validateContactForm,
+    checkHoneypot,
+    getUserIdentifier,
+    formRateLimiter,
+    sanitizeInput,
+    type FormState,
+  } from '../utils/formHandling';
+  import { logger } from '../utils/logger';
+
+  const form = document.getElementById(
+    'contact-form-element'
+  ) as HTMLFormElement;
+  const submitButton = document.getElementById(
+    'submit-button'
+  ) as HTMLButtonElement;
+  const formStatus = document.getElementById('form-status') as HTMLDivElement;
+  const messageTextarea = document.getElementById(
+    'contact-message'
+  ) as HTMLTextAreaElement;
+  const messageCount = document.getElementById(
+    'message-count'
+  ) as HTMLSpanElement;
+
+  let formState: FormState = { status: 'idle' };
+
+  // Character counter for message field
+  if (messageTextarea && messageCount) {
+    messageTextarea.addEventListener('input', () => {
+      const count = messageTextarea.value.length;
+      messageCount.textContent = `${count} / 1000`;
+
+      if (count > 1000) {
+        messageCount.classList.add('text-error');
+        messageCount.classList.remove('text-secondary-color');
+      } else {
+        messageCount.classList.remove('text-error');
+        messageCount.classList.add('text-secondary-color');
+      }
+    });
+  }
+
+  // Real-time validation
+  const inputs = form.querySelectorAll('input, textarea');
+  inputs.forEach(input => {
+    input.addEventListener('blur', () => {
+      validateField(input as HTMLInputElement | HTMLTextAreaElement);
+    });
+  });
+
+  function validateField(field: HTMLInputElement | HTMLTextAreaElement) {
+    const errorElement = document.getElementById(
+      `${field.id.replace('contact-', '')}-error`
+    );
+    if (!errorElement) return;
+
+    let isValid = true;
+    let errorMessage = '';
+
+    if (field.hasAttribute('required') && !field.value.trim()) {
+      isValid = false;
+      errorMessage = 'Este campo es requerido';
+    } else if (field.type === 'email' && field.value) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(field.value)) {
+        isValid = false;
+        errorMessage = 'Por favor ingrese un email válido';
+      }
+    } else if (field.hasAttribute('minlength')) {
+      const minLength = parseInt(field.getAttribute('minlength') || '0');
+      if (field.value.length < minLength) {
+        isValid = false;
+        errorMessage = `Debe tener al menos ${minLength} caracteres`;
+      }
+    }
+
+    field.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+    errorElement.textContent = errorMessage;
+  }
+
+  // Form submission
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    // Check honeypot
+    const honeypot = (document.getElementById('gotcha') as HTMLInputElement)
+      ?.value;
+    if (!checkHoneypot(honeypot)) {
+      logger.warn('Honeypot triggered - possible spam');
+      return;
+    }
+
+    // Check rate limit
+    const userId = getUserIdentifier();
+    if (!formRateLimiter.canAttempt(userId)) {
+      showFormStatus(
+        'error',
+        'Por favor espera un momento antes de enviar otro mensaje.'
+      );
+      return;
+    }
+
+    // Get form data
+    const formData = new FormData(form);
+    const data = {
+      name: sanitizeInput(formData.get('name') as string),
+      email: sanitizeInput(formData.get('email') as string),
+      phone: sanitizeInput((formData.get('phone') as string) || ''),
+      message: sanitizeInput(formData.get('message') as string),
+    };
+
+    // Validate
+    const validation = validateContactForm(data);
+    if (!validation.success) {
+      // Show errors
+      Object.entries(validation.errors).forEach(([field, message]) => {
+        const errorElement = document.getElementById(`${field}-error`);
+        const inputElement = document.getElementById(
+          `contact-${field}`
+        ) as HTMLInputElement;
+        if (errorElement && inputElement) {
+          errorElement.textContent = message;
+          inputElement.setAttribute('aria-invalid', 'true');
+        }
+      });
+      showFormStatus(
+        'error',
+        'Por favor corrige los errores en el formulario.'
+      );
+      return;
+    }
+
+    // Clear previous errors
+    document.querySelectorAll('.form-error').forEach(el => {
+      el.textContent = '';
+    });
+    document.querySelectorAll('.form-input').forEach(el => {
+      el.setAttribute('aria-invalid', 'false');
+    });
+
+    // Update state
+    formState = { status: 'submitting' };
+    submitButton.disabled = true;
+    submitButton.textContent = 'Enviando...';
+
+    try {
+      // Get Google Form URL from environment variable
+      const googleFormUrl = import.meta.env.PUBLIC_GOOGLE_FORM_URL;
+
+      if (googleFormUrl) {
+        // Submit to Google Forms
+        const formBody = new URLSearchParams({
+          'entry.name': validation.data.name,
+          'entry.email': validation.data.email,
+          'entry.phone': validation.data.phone || '',
+          'entry.message': validation.data.message,
+        });
+
+        // Submit to Google Forms (no-cors mode)
+        await fetch(googleFormUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: formBody.toString(),
+        });
+
+        // Google Forms always succeeds in no-cors mode
+        formState = {
+          status: 'success',
+          message: '¡Gracias! Tu mensaje ha sido enviado.',
+        };
+        showFormStatus('success', formState.message);
+        form.reset();
+        messageCount.textContent = '0 / 1000';
+      } else {
+        // Simulate success for development/testing
+        logger.warn(
+          'Google Form URL not configured. Set PUBLIC_GOOGLE_FORM_URL environment variable.'
+        );
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        formState = {
+          status: 'success',
+          message: '¡Gracias! Tu mensaje ha sido enviado (modo demo).',
+        };
+        showFormStatus('success', formState.message);
+        form.reset();
+        messageCount.textContent = '0 / 1000';
+      }
+    } catch {
+      formState = {
+        status: 'error',
+        message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',
+      };
+      showFormStatus('error', formState.message);
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Enviar mensaje';
+    }
+  });
+
+  function showFormStatus(type: 'success' | 'error', message: string) {
+    formStatus.textContent = message;
+    formStatus.className = `form-status ${type}`;
+    formStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Auto-hide success message after 5 seconds
+    if (type === 'success') {
+      setTimeout(() => {
+        formStatus.textContent = '';
+        formStatus.className = 'form-status';
+      }, 5000);
+    }
+  }
+</script>

@@ -1,0 +1,51 @@
+import * as Sentry from '@sentry/astro';
+
+// Get environment variables
+const SENTRY_DSN = process.env.SENTRY_DSN;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const SENTRY_RELEASE =
+  process.env.SENTRY_RELEASE || `pretafit-${new Date().toISOString()}`;
+const IS_PRODUCTION = NODE_ENV === 'production';
+
+// Initialize Sentry for server-side (Node.js)
+Sentry.init({
+  dsn: SENTRY_DSN,
+  environment: NODE_ENV,
+  release: SENTRY_RELEASE,
+
+  // Performance monitoring configuration
+  tracesSampleRate: IS_PRODUCTION ? 0.1 : 1.0, // 10% in prod, 100% in dev
+  profilesSampleRate: IS_PRODUCTION ? 0.1 : 1.0,
+
+  // Error sampling (capture all errors)
+  sampleRate: 1.0,
+
+  // Debug mode (only in development)
+  debug: !IS_PRODUCTION,
+
+  // Error Filtering
+  beforeSend(event, _hint) {
+    // Skip in development
+    if (process.env.NODE_ENV === 'development') {
+      return event;
+    }
+
+    return event;
+  },
+
+  // Initial scope configuration
+  initialScope: {
+    tags: {
+      component: 'astro-backend',
+      runtime: 'node',
+    },
+  },
+
+  // Server-specific integrations
+  integrations: [
+    // Console integration for capturing console logs
+    Sentry.consoleIntegration({
+      levels: IS_PRODUCTION ? ['error'] : ['error', 'warn', 'info'],
+    }),
+  ],
+});

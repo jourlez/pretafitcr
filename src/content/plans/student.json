@@ -1,0 +1,13 @@
+{
+  "id": "student",
+  "name": "Pack colegiales",
+  "price": 35.0,
+  "sessionsPerWeek": 3,
+  "validity": "1 Mes",
+  "note": "Plan especial para estudiantes",
+  "features": [
+    "Clases Grupales",
+    "Válido por 1 mes",
+    "3 reservaciones por semana"
+  ]
+}

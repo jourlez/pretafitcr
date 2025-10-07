@@ -1,0 +1,79 @@
+---
+import type { BreadcrumbItem } from '../data/businessInfo';
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <ol>
+    {
+      items.map((item, index) => (
+        <li>
+          {index < items.length - 1 ? (
+            <>
+              <a href={item.url}>{item.name}</a>
+              <span class="separator" aria-hidden="true">
+                /
+              </span>
+            </>
+          ) : (
+            <span aria-current="page">{item.name}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    padding: 1rem 0;
+    font-size: 0.875rem;
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  a {
+    color: var(--color-primary, #007bff);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    color: var(--color-primary-dark, #0056b3);
+    text-decoration: underline;
+  }
+
+  a:focus {
+    outline: 2px solid var(--color-primary, #007bff);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .separator {
+    color: var(--color-text-muted, #6c757d);
+  }
+
+  span[aria-current='page'] {
+    color: var(--color-text, #333);
+    font-weight: 500;
+  }
+</style>

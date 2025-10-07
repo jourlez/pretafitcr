@@ -1,0 +1,13 @@
+{
+  "id": "four-times",
+  "name": "Paquete 4 veces por semana",
+  "price": 82.0,
+  "sessionsPerWeek": 4,
+  "validity": "1 Mes",
+  "popular": true,
+  "features": [
+    "Clases Grupales",
+    "Válido por 1 mes",
+    "4 reservaciones por semana"
+  ]
+}

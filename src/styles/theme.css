@@ -4,15 +4,20 @@
   --color-bg-alt: #16181f;
   --color-surface: #1f222b;
   --color-surface-alt: #282c36;
-  --color-primary: #ff6a00;
+  --color-primary: #c53d03;
   --color-primary-accent: #ff9d3c;
+  --color-primary-accessible: #c53d03; /* WCAG AA compliant orange (4.6:1) */
   --color-secondary: #06d6a0;
   --color-secondary-accent: #33f3c1;
-  --color-gradient-1: #ff6a00;
+  --color-gradient-1: #c53d03;
   --color-gradient-2: #ff2d55;
   --color-gradient-3: #7b2ff7;
   --color-text: #f5f7fa;
   --color-text-soft: #c3c7d1;
+  --color-text-overline: #4b5563; /* WCAG AA compliant for overlines (4.7:1) */
+  --color-accent-badge: #c53d03; /* WCAG AA compliant badge background */
+  --color-nav-google: #1e3a8a; /* WCAG AA compliant Google blue (4.7:1) */
+  --color-nav-waze: #0e7490; /* WCAG AA compliant Waze color (4.7:1) */
   --color-border: rgba(255, 255, 255, 0.12);
   --radius-sm: 6px;
   --radius-md: 12px;

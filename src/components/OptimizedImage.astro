@@ -1,0 +1,113 @@
+---
+/**
+ * Optimized Image Component
+ *
+ * A wrapper aro<!-- Use dynamic prop spreading to pass through optimized props -->
+<Image
+  src={imageProps.src}
+  alt={imageProps.alt}
+  format={imageProps.format}
+  quality={imageProps.quality}
+  loading={imageProps.loading}
+  widths={imageProps.widths}
+  sizes={imageProps.sizes}
+  class={className}
+  style={style}
+  fetchpriority={fetchpriority}
+  {...(imageProps.width && { width: imageProps.width })}
+  {...(imageProps.height && { height: imageProps.height })}
+  {...rest}
+/> component that automatically applies
+ * performance optimizations, responsive sizing, and modern formats.
+ */
+import { Image } from 'astro:assets';
+import {
+  createOptimizedImageProps,
+  type ImagePreset,
+} from '../utils/imageOptimization';
+
+interface Props {
+  /** Image source - can be a string path or Astro ImageMetadata object */
+  src: string | Record<string, unknown>;
+  alt: string;
+  preset?: ImagePreset;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+  style?: string;
+  width?: number;
+  height?: number;
+  quality?: 'low' | 'mid' | 'high' | 'max';
+  format?: 'avif' | 'webp' | 'jpeg';
+  widths?: number[];
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+  src,
+  alt,
+  preset = 'content',
+  loading,
+  class: className,
+  style,
+  width,
+  height,
+  quality,
+  format,
+  widths,
+  fetchpriority = 'auto',
+  ...rest
+} = Astro.props;
+
+// Generate optimized props based on preset and overrides
+// Type assertion needed for Astro's Image component dynamic props compatibility
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const imageProps = createOptimizedImageProps(src, alt, preset, {
+  ...(quality && { quality }),
+  ...(loading && { loading }),
+  ...(format && { format }),
+  ...(widths && { widths }),
+  ...(width && { width }),
+  ...(height && { height }),
+}) as any;
+/* eslint-enable @typescript-eslint/no-explicit-any */
+---
+
+<!-- Use dynamic prop spreading to pass through optimized props -->
+<Image
+  src={imageProps.src}
+  alt={imageProps.alt}
+  format={imageProps.format}
+  quality={imageProps.quality}
+  loading={imageProps.loading}
+  widths={imageProps.widths}
+  sizes={imageProps.sizes}
+  width={imageProps.width}
+  height={imageProps.height}
+  class={className}
+  style={style}
+  fetchpriority={fetchpriority}
+  {...rest}
+/>
+
+<style>
+  /* Lazy loading animation */
+  img.lazy-loading {
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  img.lazy-loaded {
+    opacity: 1;
+  }
+
+  /* Prevent layout shift */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Performance hint for browsers */
+  img[loading='lazy'] {
+    content-visibility: auto;
+  }
+</style>

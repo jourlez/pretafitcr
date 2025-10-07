@@ -1,37 +1,73 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import OptimizedImage from '../components/OptimizedImage.astro';
+import {
+  generateEventSchema,
+  generateServiceSchema,
+  type EventData,
+} from '../data/businessInfo';
 
-// Import large images for optimization
-import logoVillaTanya from '../../public/images/logo-villa-tanya.png';
-import logoJacolife from '../../public/images/logo-jacolife.png';
-import logoDukurfit from '../../public/images/logo-dukurfit.png';
-import logoTheKingsBox from '../../public/images/logo-the-kings-box.png';
+// Import images from src/assets for Astro optimization
+// Note: PNG logos converted to WebP for better compression
+import logoVillaTanya from '../assets/images/logo-villa-tanya.webp';
+import logoJacolife from '../assets/images/logo-jacolife.webp';
+import logoDukurfit from '../assets/images/logo-dukurfit.webp';
+import logoTheKingsBox from '../assets/images/logo-the-kings-box.webp';
+import logoWodWarriors from '../assets/images/logo-wodwarriors.webp';
+import logoPretafit from '../assets/images/logo-pretafit.webp';
+import logoBoxParrita from '../assets/images/logo-box-parrita.webp';
+import reglamentoPrincipiante from '../assets/images/reglas-principiante.webp';
+import reglamentoIntermedio from '../assets/images/reglas-intermedio.webp';
+import bloqueFuerza from '../assets/images/bloque-fuerza.webp';
+import logoMarySol from '../assets/images/logo-marysol.webp';
+import logoHolalola from '../assets/images/logo-holalola.webp';
+import logoFarmaciaPlayaHermosa from '../assets/images/logo-farmacia-playa-hermosa.webp';
+import logoSurfInnHermosa from '../assets/images/logo-surf-inn-hermosa.webp';
+import logoVistaLosSuenos from '../assets/images/logo-vista-los-suenos.webp';
+import logoTropicalIceBaths from '../assets/images/logo-tropical-ice-baths.webp';
+import logoNutricionistaFiorella from '../assets/images/logo-nutricionista-fiorella.webp';
+import logoSkyBox from '../assets/images/logo-sky-box.webp';
+import logoSydneyMachado from '../assets/images/logo-sydney-machado.webp';
+import logoLineUp from '../assets/images/logo-line-up.webp';
 
-// Import additional images for optimization
-import logoWodWarriors from '../../public/images/logo-wodwarriors.jpeg';
-import logoPretafit from '../../public/images/logo-pretafit.jpeg';
-import logoBoxParrita from '../../public/images/logo-box-parrita.png';
-import reglamentoPrincipiante from '../../public/images/reglas-principiante.jpeg';
-import reglamentoIntermedio from '../../public/images/reglas-intermedio.jpeg';
-import bloqueFuerza from '../../public/images/bloque-fuerza.jpeg';
-import logoMarySol from '../../public/images/logo-marysol.jpeg';
-import logoHolalola from '../../public/images/logo-holalola.jpeg';
-import logoFarmaciaPlayaHermosa from '../../public/images/logo-farmacia-playa-hermosa.png';
-import logoSurfInnHermosa from '../../public/images/logo-surf-inn-hermosa.jpg';
-import logoVistaLosSuenos from '../../public/images/logo-vista-los-suenos.png';
-import logoTropicalIceBaths from '../../public/images/logo-tropical-ice-baths.jpg';
-import logoNutricionistaFiorella from '../../public/images/logo-nutricionista-fiorella.jpeg';
-import logoSkyBox from '../../public/images/logo-sky-box.png';
-import logoSydneyMachado from '../../public/images/logo-sydney-machado.jpeg';
-import logoLineUp from '../../public/images/logo-line-up.png';
+// Event data for schema
+const eventData: EventData = {
+  name: 'WOD Warriors - Competencia & Comunidad',
+  description:
+    'Competencia de CrossFit (principiante & intermedio) con exhibición de BJJ por Vanessa Vargas (2ª cinta negra del país), música en vivo, comida y venta de productos locales.',
+  startDate: '2025-09-05T19:00:00-06:00',
+  endDate: '2025-09-05T22:00:00-06:00',
+};
+
+const baseUrl = Astro.site?.href || 'https://pretafitcr.com';
+const eventSchema = generateEventSchema(eventData, baseUrl);
+
+// Generate BJJ service schema for this event page
+const bjjServiceSchema = generateServiceSchema(
+  'Brazilian Jiu-Jitsu Jacó',
+  'Clases de Brazilian Jiu-Jitsu (BJJ) con Vanessa Vargas, segunda cinta negra femenina de Costa Rica. Arte marcial y defensa personal en Jacó.'
+);
+
+// Event-specific breadcrumbs
+const breadcrumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'WOD Warriors', url: '/wodwarriors/' },
+];
 ---
 
+<script
+  is:inline
+  type="application/ld+json"
+  set:text={JSON.stringify(eventSchema)}
+/>
+
 <BaseLayout
-  title="WOD Warriors | Evento"
-  description="WOD Warriors: Competencia de CrossFit (Principiante & Intermedio), exhibición BJJ, música y sponsors en Jacó."
+  title="WOD Warriors 2025 | Competencia CrossFit & BJJ en Jacó | Preta Fit"
+  description="🥇 Competencia WOD Warriors en Jacó: CrossFit principiante/intermedio + exhibición BJJ con Vanessa Vargas. Música en vivo, comida y sponsors locales. ¡Únete al evento!"
+  type="webpage"
+  breadcrumbs={breadcrumbs}
 >
   <Fragment slot="header"><Header /></Fragment>
 
@@ -39,14 +75,14 @@ import logoLineUp from '../../public/images/logo-line-up.png';
   <section class="hero hero-event">
     <div class="container hero-card">
       <div class="hero-media card">
-        <Image
+        <OptimizedImage
           src={logoWodWarriors}
           alt="Logo WOD Warriors"
           width={400}
           height={300}
-          quality={80}
-          format="webp"
+          preset="hero"
           loading="eager"
+          fetchpriority="high"
         />
         <div class="hero-overlay">
           <div class="hero-bubble">
@@ -126,12 +162,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             rel="noopener"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoPretafit}
                 alt="Preta Fit Jacó"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -147,12 +183,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             rel="noopener"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoBoxParrita}
                 alt="Box Parrita"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -168,12 +204,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             rel="noopener"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoDukurfit}
                 alt="DukurFit - Centro de entrenamiento funcional"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -193,12 +229,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             rel="noopener"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoTheKingsBox}
                 alt="The Kings Box Gym - Gimnasio especializado en CrossFit"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -216,12 +252,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             rel="noopener"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoSkyBox}
                 alt="Sky Box"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -263,17 +299,14 @@ import logoLineUp from '../../public/images/logo-line-up.png';
               <h4 class="category-title">Principiante</h4>
             </div>
 
-            <figure
-              class="rule-figure"
-              data-full="/images/reglas-principiante.jpeg"
-            >
-              <Image
+            <figure class="rule-figure" data-full={reglamentoPrincipiante.src}>
+              <OptimizedImage
                 src={reglamentoPrincipiante}
                 alt="HIT 1 Principiante - Reglas de competencia CrossFit para nivel principiante"
                 class="rule-image"
                 width={600}
                 height={800}
-                quality={80}
+                quality="high"
                 format="webp"
                 loading="lazy"
               />
@@ -289,17 +322,14 @@ import logoLineUp from '../../public/images/logo-line-up.png';
               <h4 class="category-title">Intermedio</h4>
             </div>
 
-            <figure
-              class="rule-figure"
-              data-full="/images/reglas-intermedio.jpeg"
-            >
-              <Image
+            <figure class="rule-figure" data-full={reglamentoIntermedio.src}>
+              <OptimizedImage
                 src={reglamentoIntermedio}
                 alt="HIT 1 Intermedio - Reglas de competencia CrossFit para nivel intermedio"
                 class="rule-image"
                 width={600}
                 height={800}
-                quality={80}
+                quality="high"
                 format="webp"
                 loading="lazy"
               />
@@ -323,14 +353,14 @@ import logoLineUp from '../../public/images/logo-line-up.png';
         </div>
 
         <div class="shared-block">
-          <figure class="shared-figure" data-full="/images/bloque-fuerza.jpeg">
-            <Image
+          <figure class="shared-figure" data-full={bloqueFuerza.src}>
+            <OptimizedImage
               src={bloqueFuerza}
               alt="Bloque de Fuerza - Ambas Categorías - Levantamientos pesados CrossFit"
               class="shared-image"
               width={600}
               height={800}
-              quality={80}
+              quality="high"
               format="webp"
               loading="lazy"
             />
@@ -504,12 +534,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Preta Fit - Anfitrión"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoPretafit}
                 alt="Preta Fit snacks"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -526,12 +556,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Mar y Sol - Mantequillas"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoMarySol}
                 alt="Mar y Sol mantequillas"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -548,12 +578,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Holaloha - Comida saludable"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoHolalola}
                 alt="Holaloha comida saludable"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -570,12 +600,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Jacó Life - Suplementos"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoJacolife}
                 alt="Jacó Life suplementos deportivos y nutrición"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -592,12 +622,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Farmacia Playa Hermosa - Salud"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoFarmaciaPlayaHermosa}
                 alt="Farmacia Playa Hermosa salud"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -614,12 +644,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Surf Inn Hermosa - Hospedaje"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoSurfInnHermosa}
                 alt="Surf Inn Hermosa hospedaje"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -636,12 +666,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Villa Tanya - Alojamiento"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoVillaTanya}
                 alt="Villa Tanya alojamiento en Jacó - Hospedaje cerca de Preta Fit"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -658,12 +688,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Vista Los Sueños - Adventure Park"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoVistaLosSuenos}
                 alt="Vista Los Sueños Adventure Park entretenimiento"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -680,12 +710,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Tropical Ice Baths - Recuperación"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoTropicalIceBaths}
                 alt="Tropical Ice Baths recuperación"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -702,12 +732,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Nutricionista Fiorella Bogantes - Nutrición"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoNutricionistaFiorella}
                 alt="Nutricionista Fiorella Bogantes"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -727,12 +757,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Sydney Machado - Sponsor"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoSydneyMachado}
                 alt="Sydney Machado"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -749,12 +779,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
             aria-label="Line Up - Sponsor"
           >
             <div class="thumb">
-              <Image
+              <OptimizedImage
                 src={logoLineUp}
                 alt="Line Up"
                 width={200}
                 height={150}
-                quality={75}
+                quality="mid"
                 format="webp"
                 loading="lazy"
               />
@@ -898,22 +928,10 @@ import logoLineUp from '../../public/images/logo-line-up.png';
   </style>
 
   <!-- ================= LIGHTBOX ================= -->
-  <div
-    id="lightbox"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:30;place-items:center"
-  >
-    <button
-      id="lbClose"
-      class="btn secondary"
-      style="position:absolute;top:16px;right:16px">Cerrar</button
-    >
+  <div id="lightbox" class="modal-overlay">
+    <button id="lbClose" class="btn secondary modal-close-btn">Cerrar</button>
     <!-- Lightbox image - kept as img tag since src is dynamically set by JavaScript -->
-    <img
-      id="lbImg"
-      src=""
-      alt=""
-      style="max-width:min(1080px,92vw);max-height:86vh;border-radius:12px;border:1px solid #fff"
-    />
+    <img id="lbImg" src="" alt="" class="modal-content" />
   </div>
 
   <style>
@@ -1006,11 +1024,12 @@ import logoLineUp from '../../public/images/logo-line-up.png';
         const key = btn.dataset?.comp;
         compCards.forEach(c => {
           if (key === 'all' || c.dataset?.group === key) {
-            c.style.display = 'block';
-            c.classList.add('highlight-pulse');
+            c.classList.remove('hidden');
+            c.classList.add('block', 'highlight-pulse');
             setTimeout(() => c.classList.remove('highlight-pulse'), 800);
           } else {
-            c.style.display = 'none';
+            c.classList.add('hidden');
+            c.classList.remove('block');
           }
         });
       });
@@ -1024,7 +1043,7 @@ import logoLineUp from '../../public/images/logo-line-up.png';
         const target = e.target as HTMLElement | null;
         if (target && target.tagName === 'IMG') {
           lbImg.src = (target as HTMLImageElement).src;
-          lb.style.display = 'grid';
+          lb.classList.add('grid');
         }
       });
       document.querySelectorAll('.rule-item').forEach(item =>
@@ -1032,19 +1051,30 @@ import logoLineUp from '../../public/images/logo-line-up.png';
           const full = item.getAttribute('data-full');
           if (full && lbImg) {
             lbImg.src = full;
-            lb.style.display = 'grid';
+            lb.classList.add('grid');
           }
         })
       );
-      document
-        .getElementById('lbClose')
-        ?.addEventListener('click', () => (lb.style.display = 'none'));
+      document.getElementById('lbClose')?.addEventListener('click', () => {
+        lb.classList.remove('grid');
+      });
       lb.addEventListener('click', e => {
-        if (e.target === lb) lb.style.display = 'none';
+        if (e.target === lb) {
+          lb.classList.remove('grid');
+        }
       });
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') lb.style.display = 'none';
+        if (e.key === 'Escape') {
+          lb.classList.remove('grid');
+        }
       });
     }
   </script>
+
+  <!-- BJJ Service Schema for enhanced SEO -->
+  <script
+    is:inline
+    type="application/ld+json"
+    set:text={JSON.stringify(bjjServiceSchema)}
+  />
 </BaseLayout>

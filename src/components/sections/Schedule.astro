@@ -1,35 +1,45 @@
 ---
 import { Debug } from 'astro:components';
 import { formatDebugData } from '../../utils/debug';
-// CrossFit Schedule component for Preta Fit Jacó
-import { schedules } from '../../data/schedules';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { logger } from '../../utils/logger';
+
+// Define type alias for schedule data
+type ScheduleData = CollectionEntry<'schedules'>['data'];
 
 // Validate schedules data with fallback
-let validatedSchedules;
+let validatedSchedules: ScheduleData[];
 let debugData = null;
 
 try {
-  validatedSchedules = schedules?.crossfit;
-  if (
-    !validatedSchedules ||
-    !Array.isArray(validatedSchedules) ||
-    validatedSchedules.length === 0
-  ) {
+  const schedulesCollection = await getCollection('schedules');
+  validatedSchedules = schedulesCollection.map(
+    (entry: CollectionEntry<'schedules'>) => entry.data
+  );
+
+  if (!validatedSchedules || validatedSchedules.length === 0) {
     throw new Error('Invalid or empty schedules data');
   }
 } catch (error) {
+  // Log error to Pino with Sentry integration
+  logger.error(
+    { err: error, component: 'Schedule', operation: 'data_loading_error' },
+    'Failed to load schedule data, using fallback'
+  );
+
+  // Format debug data for Astro Debug component (dev only)
   debugData = formatDebugData({
     component: 'Schedule',
     operation: 'data_loading_error',
     context: {
       error: error instanceof Error ? error.message : 'Unknown error',
-      originalData: schedules ? 'Available' : 'Missing',
-      crossfitScheduleExists: !!schedules?.crossfit,
       fallbackAction: 'Using default schedule',
       fallbackScheduleCount: 1,
     },
     severity: 'error',
   });
+
   // Provide fallback schedule data
   validatedSchedules = [
     {
@@ -68,7 +78,7 @@ try {
                 <div class="time-slots">
                   {day.morningTimes && day.morningTimes.length > 0 && (
                     <div class="time-period morning">
-                      {day.morningTimes.map(time => (
+                      {day.morningTimes.map((time: string) => (
                         <div class="time-slot">{time || 'Hora N/A'}</div>
                       ))}
                     </div>
@@ -76,7 +86,7 @@ try {
 
                   {day.afternoonTimes && day.afternoonTimes.length > 0 && (
                     <div class="time-period afternoon">
-                      {day.afternoonTimes.map(time => (
+                      {day.afternoonTimes.map((time: string) => (
                         <div class="time-slot">{time || 'Hora N/A'}</div>
                       ))}
                     </div>
@@ -232,7 +242,8 @@ try {
 
   .day-name {
     font-size: 0.875rem;
-    opacity: 0.9;
+    opacity: 1;
+    font-weight: 600;
   }
 
   .time-slots {

@@ -19,15 +19,10 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
 
 <section id="location" class="section" aria-labelledby="location-heading">
   <div class="container">
-    <div
-      class="section-header"
-      style="text-align: center; margin-bottom: 2rem;"
-    >
+    <div class="section-header text-center mb-2rem">
       <div class="overline">Ubicación</div>
       <h2 id="location-heading" class="h2">Encuéntranos en Jacó</h2>
-      <p
-        style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;"
-      >
+      <p class="text-secondary-centered">
         Estamos ubicados en el corazón de Jacó, fácil acceso y con
         estacionamiento disponible.
       </p>
@@ -54,24 +49,20 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
             />
           )
         }
-        <div
-          id="map-error-fallback"
-          class="map-error-fallback"
-          style="display: none;"
-        >
+        <div id="map-error-fallback" class="map-error-fallback map-hidden">
           <div class="map-error-content">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
               <path
                 d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7Zm0 9.5c-1.4 0-2.5-1.1-2.5-2.5S10.6 6.5 12 6.5s2.5 1.1 2.5 2.5S13.4 11.5 12 11.5Z"
                 fill="#9CA3AF"></path>
             </svg>
-            <h4>Mapa no disponible</h4>
+            <h3>Mapa no disponible</h3>
             <p>
               Estamos ubicados en el corazón de Jacó, Costa Rica. Utiliza las
               opciones de navegación abajo para encontrarnos.
             </p>
             <div class="fallback-directions">
-              <h5>Direcciones:</h5>
+              <h4>Direcciones:</h4>
               <p>
                 Nos encontramos en una ubicación céntrica y de fácil acceso en
                 Jacó, Puntarenas. Contamos con estacionamiento disponible para
@@ -85,14 +76,12 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
           src={embedMapUrl}
           width="100%"
           height="400"
-          style="border:0; border-radius: 12px;"
+          class="map-frame"
           allowfullscreen=""
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           title="Mapa de ubicación de Preta Fit Jacó"
           aria-label="Mapa interactivo mostrando la ubicación de Preta Fit en Jacó, Costa Rica"
-          onerror="handleMapError()"
-          onload="handleMapLoad()"
         >
         </iframe>
       </div>
@@ -158,11 +147,7 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
           </div>
 
           <!-- Contact Info -->
-          <div
-            class="contact-info"
-            role="complementary"
-            aria-label="Información de contacto"
-          >
+          <div class="contact-info" aria-label="Información de contacto">
             <a
               href="tel:+50670092140"
               class="contact-item"
@@ -215,8 +200,9 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
     const fallback = document.getElementById('map-error-fallback');
 
     if (iframe && fallback) {
-      iframe.style.display = 'none';
-      fallback.style.display = 'flex';
+      iframe.classList.add('hidden');
+      fallback.classList.remove('map-hidden');
+      fallback.classList.add('flex');
     }
   }
 
@@ -224,7 +210,8 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
     // Map loaded successfully, ensure fallback is hidden
     const fallback = document.getElementById('map-error-fallback');
     if (fallback) {
-      fallback.style.display = 'none';
+      fallback.classList.add('map-hidden');
+      fallback.classList.remove('flex');
     }
   }
 
@@ -394,26 +381,26 @@ const embedMapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.5
   }
 
   .nav-btn.google {
-    background: #4285f4;
+    background: #1e3a8a;
     color: white;
-    border-color: #4285f4;
+    border-color: #1e3a8a;
   }
 
   .nav-btn.google:hover {
-    background: #3367d6;
-    border-color: #3367d6;
+    background: #1e40af;
+    border-color: #1e40af;
     transform: translateY(-1px);
   }
 
   .nav-btn.waze {
-    background: #33ccff;
+    background: #065f73;
     color: white;
-    border-color: #33ccff;
+    border-color: #065f73;
   }
 
   .nav-btn.waze:hover {
-    background: #00b8e6;
-    border-color: #00b8e6;
+    background: #083344;
+    border-color: #083344;
     transform: translateY(-1px);
   }
 

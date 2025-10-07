@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-10-07T22:54:04.732Z",
+  "summary": {
+    "originalSize": "1824 KB",
+    "optimizedSize": "4715 KB",
+    "savings": "-2891 KB (-158%)"
+  },
+  "budgetCheck": {
+    "maxFileSizeKB": 150,
+    "maxTotalSizeKB": 5000,
+    "withinBudget": true
+  },
+  "qualitySettings": {
+    "avif": 60,
+    "webp": 75,
+    "jpeg": 80,
+    "png": 85
+  }
+}

@@ -38,5 +38,24 @@ coverage/
 # Ignore build artifacts
 build/
 
+# Ignore generated reports and summaries
+*-report.json
+*-report.html
+*-summary.md
+*-readiness.json
+*-readiness.md
+*-audit.json
+bundle-analysis.json
+bundle-analyzer.html
+lighthouse-performance.json
+
 # Ignore docs output if generated
 /docs/
+
+# Playwright test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Sentry CLI configuration
+.sentryclirc

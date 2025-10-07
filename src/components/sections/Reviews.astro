@@ -1,61 +1,62 @@
 ---
 import { Debug } from 'astro:components';
 import { formatDebugData } from '../../utils/debug';
-// Import reviews data from data source with error handling
-import {
-  reviews,
-  googleMapsUrl,
-  getValidatedReviews,
-  getDefaultReview,
-} from '../../data/reviews';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { logger } from '../../utils/logger';
 
-// Get validated reviews with detailed validation results
-let validatedReviews;
+// Define type alias for review data
+type ReviewData = CollectionEntry<'reviews'>['data'];
+
+// Get reviews from content collections
+let validatedReviews: ReviewData[];
 let debugData = null;
 
-try {
-  const validationResult = getValidatedReviews();
-  validatedReviews = validationResult.reviews;
+// Google Maps URL for reviews
+const googleMapsUrl =
+  'https://www.google.com/maps/place/PRETA+FIT+JACO/@9.6221874,-84.6392922,398m/data=!3m1!1e3!4m6!3m5!1s0x8fa1c7fbc323b277:0x7c9d1d164ef378b5!8m2!3d9.6230174!4d-84.6392181!16s%2Fg%2F11sm_5s103?entry=ttu&g_ep=EgoyMDI1MDgyNS4wIKXMDSoASAFQAw%3D%3D';
 
-  // Create debug data for validation issues using Astro's Debug component
-  if (validationResult.invalidReviews.length > 0) {
-    debugData = formatDebugData({
-      component: 'Reviews',
-      operation: 'validation_issues',
-      context: {
-        totalReviews: reviews?.length || 0,
-        validReviews: validatedReviews.length,
-        invalidReviews: validationResult.invalidReviews.length,
-        invalidReviewDetails: validationResult.invalidReviews,
-      },
-      severity: 'warn',
-    });
-  }
+try {
+  const reviewsCollection = await getCollection('reviews');
+  validatedReviews = reviewsCollection.map(
+    (entry: CollectionEntry<'reviews'>) => entry.data
+  );
 
   // If no valid reviews found, provide default review
   if (!validatedReviews || validatedReviews.length === 0) {
-    const fallbackDebugData = formatDebugData({
+    // Log warning to Pino with Sentry integration
+    logger.warn(
+      { component: 'Reviews', reviewsFound: 0 },
+      'No reviews found, using default review'
+    );
+
+    debugData = formatDebugData({
       component: 'Reviews',
-      operation: 'validation_fallback',
+      operation: 'no_reviews',
       context: {
-        originalReviewsCount: reviews?.length || 0,
-        validReviewsFound: 0,
+        reviewsFound: 0,
         usingDefaultReview: true,
-        reviewsStructure: reviews ? Object.keys(reviews[0] || {}) : [],
       },
       severity: 'warn',
     });
 
-    // Combine debug data if we have both validation issues and fallback
-    if (debugData && debugData.context) {
-      debugData.context.fallbackUsed = true;
-    } else {
-      debugData = fallbackDebugData;
-    }
-
-    validatedReviews = [getDefaultReview()];
+    validatedReviews = [
+      {
+        id: 'default-review',
+        name: 'Cliente Satisfecho',
+        rating: 5,
+        text: 'Excelente experiencia en Preta Fit. Recomendado para todos los niveles.',
+        date: 'Recientemente',
+      },
+    ];
   }
 } catch (error) {
+  // Log error to Pino with Sentry integration
+  logger.error(
+    { err: error, component: 'Reviews', operation: 'loading_error' },
+    'Failed to load reviews, using default review'
+  );
+
   debugData = formatDebugData({
     component: 'Reviews',
     operation: 'loading_error',
@@ -63,11 +64,18 @@ try {
       error: error instanceof Error ? error.message : 'Unknown error',
       errorType: typeof error,
       fallbackAction: 'Using default review',
-      originalReviewsAvailable: !!reviews,
     },
     severity: 'error',
   });
-  validatedReviews = [getDefaultReview()];
+  validatedReviews = [
+    {
+      id: 'default-review',
+      name: 'Cliente Satisfecho',
+      rating: 5,
+      text: 'Excelente experiencia en Preta Fit. Recomendado para todos los niveles.',
+      date: 'Recientemente',
+    },
+  ];
 }
 ---
 
@@ -79,12 +87,8 @@ try {
 
     {
       validatedReviews && validatedReviews.length > 0 ? (
-        <div
-          class="reviews-grid"
-          role="region"
-          aria-labelledby="reviews-heading"
-        >
-          {validatedReviews.map((review, index) => (
+        <div class="reviews-grid">
+          {validatedReviews.map((review, index: number) => (
             <article
               class="review-card"
               aria-labelledby={`review-author-${index}`}

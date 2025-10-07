@@ -6,7 +6,7 @@ const links = [
 ];
 ---
 
-<div class="topbar">
+<header class="topbar" role="banner">
   <div class="container nav">
     <a class="brand" href="/" aria-label="Preta Fit - Página de inicio"
       ><span class="logo" aria-hidden="true"></span></a
@@ -18,90 +18,328 @@ const links = [
       class="mnav-btn btn secondary"
       aria-controls="mnav"
       aria-expanded="false"
-      aria-label="Abrir menú de navegación">Menu</button
+      aria-label="Abrir menú de navegación"
+      data-testid="mobile-menu-toggle"
     >
+      <span class="hamburger" aria-hidden="true">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </span>
+      <span class="mnav-text">Menú</span>
+    </button>
   </div>
+
+  <!-- Mobile Navigation Overlay -->
   <div
     id="mnav"
-    class="container mobile-nav"
+    class="mobile-nav-overlay"
     role="dialog"
     aria-labelledby="mobile-menu-title"
+    aria-modal="true"
+    data-testid="mobile-menu"
   >
-    <div class="card mobile-nav-card">
-      <div class="mobile-nav-content">
-        <span id="mobile-menu-title" class="sr-only"
-          >Menú de navegación móvil</span
+    <div class="mobile-nav-backdrop" aria-hidden="true"></div>
+    <nav class="mobile-nav-panel" aria-label="Navegación móvil">
+      <div class="mobile-nav-header">
+        <h2 id="mobile-menu-title" class="mobile-nav-title">Navegación</h2>
+        <button
+          class="mobile-nav-close"
+          aria-label="Cerrar menú de navegación"
+          data-testid="mobile-menu-close"
         >
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="mobile-nav-content">
         {
           links.map(l => (
-            <a class="btn secondary" href={l.href}>
+            <a class="mobile-nav-link" href={l.href} data-nav-link>
               {l.label}
             </a>
           ))
         }
       </div>
-    </div>
+    </nav>
   </div>
-</div>
+</header>
 
 <script>
-  /* mobile nav */
-  const mbtn = document.querySelector('.mnav-btn');
-  const mnav = document.getElementById('mnav');
+  import { logger } from '../utils/logger';
 
-  if (mbtn && mnav) {
-    mbtn.addEventListener('click', () => {
-      const open = mnav.style.display !== 'block';
-      mnav.style.display = open ? 'block' : 'none';
-      mbtn.setAttribute('aria-expanded', String(open));
-    });
-  }
+  // Mobile navigation implementation with Safari compatibility
+  class MobileNavigation {
+    private menuButton: HTMLElement | null;
+    private closeButton: HTMLElement | null;
+    private mobileNav: HTMLElement | null;
+    private navLinks: NodeListOf<HTMLElement>;
+    private isOpen: boolean = false;
+    private focusableElements: HTMLElement[] = [];
 
-  /* close mobile on anchor click */
-  document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', e => {
-      const href = a.getAttribute('href');
-      if (href && href.length > 1) {
+    constructor() {
+      // Debug logging removed for production
+      this.menuButton = document.querySelector('.mnav-btn');
+      this.closeButton = document.querySelector('.mobile-nav-close');
+      this.mobileNav = document.getElementById('mnav');
+      this.navLinks = document.querySelectorAll('[data-nav-link]');
+
+      this.init();
+    }
+
+    private init(): void {
+      if (!this.menuButton || !this.mobileNav || !this.closeButton) {
+        // Navigation elements not found - likely not on mobile
+        return;
+      }
+
+      // Use simple event listeners for Safari compatibility
+      this.menuButton.onclick = e => {
         e.preventDefault();
-        const target = document.querySelector(href);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
-          if (mnav && mbtn) {
-            mnav.style.display = 'none';
-            mbtn.setAttribute('aria-expanded', 'false');
+        e.stopPropagation();
+        this.toggleMenu();
+        return false;
+      };
+
+      this.closeButton.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeMenu();
+        return false;
+      };
+
+      // Close on backdrop click
+      const backdrop = this.mobileNav.querySelector('.mobile-nav-backdrop');
+      if (backdrop) {
+        (backdrop as HTMLElement).onclick = (e: Event) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.closeMenu();
+          return false;
+        };
+      }
+
+      // Close on navigation
+      this.navLinks.forEach(link => {
+        link.onclick = () => {
+          this.closeMenu();
+        };
+      });
+
+      // Keyboard navigation
+      document.onkeydown = e => {
+        this.handleKeydown(e);
+      };
+
+      // Update focusable elements
+      this.updateFocusableElements();
+    }
+
+    private toggleMenu(): void {
+      if (this.isOpen) {
+        this.closeMenu();
+      } else {
+        this.openMenu();
+      }
+
+      // Ensure aria-expanded is set immediately after toggle
+      if (this.menuButton) {
+        const newState = this.isOpen;
+        this.menuButton.setAttribute('aria-expanded', newState.toString());
+
+        // Force DOM update and double-check for test reliability
+        requestAnimationFrame(() => {
+          if (this.menuButton) {
+            this.menuButton.setAttribute('aria-expanded', newState.toString());
+            const currentExpanded =
+              this.menuButton.getAttribute('aria-expanded');
+            if (import.meta.env.DEV) {
+              logger.debug(
+                {
+                  component: 'Header',
+                  action: 'mobile_menu_toggle',
+                  currentExpanded,
+                  expected: newState,
+                  element: 'menuButton',
+                },
+                'aria-expanded attribute updated'
+              );
+            }
           }
+        });
+      }
+    }
+
+    private openMenu(): void {
+      if (!this.mobileNav || !this.menuButton) {
+        return;
+      }
+
+      this.isOpen = true;
+      document.body.classList.add('mobile-nav-open');
+      this.mobileNav.classList.add('mobile-nav-active');
+
+      // Multiple approaches for Safari compatibility
+      try {
+        this.menuButton.setAttribute('aria-expanded', 'true');
+        (this.menuButton as HTMLElement).ariaExpanded = 'true';
+
+        // Force DOM update
+        void this.menuButton.offsetHeight;
+
+        // Use reflection API if available
+        if ('Reflect' in window && 'set' in Reflect) {
+          Reflect.set(this.menuButton, 'ariaExpanded', 'true');
+        }
+      } catch {
+        // Silent fail for Safari compatibility
+      }
+
+      this.menuButton.classList.add('mnav-btn-active');
+
+      // Focus management
+      this.updateFocusableElements();
+      setTimeout(() => {
+        this.closeButton?.focus();
+      }, 100);
+
+      // Prevent scroll
+      document.body.classList.add('body-overflow-hidden');
+    }
+
+    private closeMenu(): void {
+      if (!this.mobileNav || !this.menuButton) {
+        return;
+      }
+
+      this.isOpen = false;
+      document.body.classList.remove('mobile-nav-open');
+      this.mobileNav.classList.remove('mobile-nav-active');
+
+      // Multiple approaches for Safari compatibility
+      try {
+        this.menuButton.setAttribute('aria-expanded', 'false');
+        (this.menuButton as HTMLElement).ariaExpanded = 'false';
+
+        // Force DOM update
+        void this.menuButton.offsetHeight;
+
+        // Use reflection API if available
+        if ('Reflect' in window && 'set' in Reflect) {
+          Reflect.set(this.menuButton, 'ariaExpanded', 'false');
+        }
+      } catch {
+        // Silent fail for Safari compatibility
+      }
+
+      this.menuButton.classList.remove('mnav-btn-active');
+
+      // Restore scroll
+      document.body.classList.remove('body-overflow-hidden');
+
+      // Return focus to menu button
+      setTimeout(() => {
+        this.menuButton?.focus();
+      }, 100);
+    }
+
+    private handleKeydown(event: KeyboardEvent): void {
+      if (!this.isOpen) return;
+
+      switch (event.key) {
+        case 'Escape':
+          event.preventDefault();
+          this.closeMenu();
+          break;
+        case 'Tab':
+          this.handleTabNavigation(event);
+          break;
+      }
+    }
+
+    private handleTabNavigation(event: KeyboardEvent): void {
+      if (this.focusableElements.length === 0) return;
+
+      const firstElement = this.focusableElements[0];
+      const lastElement =
+        this.focusableElements[this.focusableElements.length - 1];
+      const activeElement = document.activeElement as HTMLElement;
+
+      if (event.shiftKey) {
+        // Shift + Tab (backward)
+        if (activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        }
+      } else {
+        // Tab (forward)
+        if (activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
         }
       }
-    });
-  });
+    }
 
-  /* keyboard navigation for mobile menu */
-  if (mbtn) {
-    mbtn.addEventListener('keydown', e => {
-      const keyboardEvent = e as KeyboardEvent;
-      if (
-        keyboardEvent.key === 'Escape' &&
-        mnav &&
-        mnav.style.display === 'block'
-      ) {
-        mnav.style.display = 'none';
-        mbtn.setAttribute('aria-expanded', 'false');
-        (mbtn as HTMLElement).focus();
-      }
-    });
+    private updateFocusableElements(): void {
+      if (!this.mobileNav) return;
+
+      const focusableSelectors = [
+        'button:not([disabled])',
+        'a[href]',
+        'input:not([disabled])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]:not([tabindex="-1"])',
+      ];
+
+      this.focusableElements = Array.from(
+        this.mobileNav.querySelectorAll(focusableSelectors.join(', '))
+      ) as HTMLElement[];
+    }
   }
 
-  /* topbar scroll state */
-  const tb = document.querySelector('.topbar');
-  if (tb) {
+  // Initialize when DOM is ready
+  function initMobileNav() {
+    new MobileNavigation();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileNav);
+  } else {
+    initMobileNav();
+  } // Topbar scroll state
+  const topbar = document.querySelector('.topbar');
+  if (topbar) {
     const toggleScroll = () => {
       if (window.scrollY > 4) {
-        tb.classList.add('is-scrolled');
+        topbar.classList.add('is-scrolled');
       } else {
-        tb.classList.remove('is-scrolled');
+        topbar.classList.remove('is-scrolled');
       }
     };
     window.addEventListener('scroll', toggleScroll, { passive: true });
     toggleScroll();
   }
+
+  // Close mobile nav on anchor clicks (for same-page navigation)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', e => {
+      const href = anchor.getAttribute('href');
+      if (href && href.length > 1) {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+          // Close mobile nav if open
+          const mobileNav = document.getElementById('mnav');
+          const menuButton = document.querySelector('.mnav-btn');
+          if (mobileNav && menuButton) {
+            document.body.classList.remove('mobile-nav-open');
+            mobileNav.classList.remove('mobile-nav-active');
+            menuButton.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('body-overflow-hidden');
+          }
+        }
+      }
+    });
+  });
 </script>
