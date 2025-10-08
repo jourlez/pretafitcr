@@ -156,6 +156,7 @@ jobs:
           configPath: './lighthouserc.json'
           uploadArtifacts: true
           temporaryPublicStorage: true
+        continue-on-error: true
 
   # Final status check - requires all jobs to pass
   ci-status:

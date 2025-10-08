@@ -55,6 +55,9 @@ export default defineConfig({
   site: 'https://pretafitcr.com',
   base: '/',
   output: 'static',
+  // Explicitly disable server-side adapters for GitHub Pages deployment
+  // Re-enable when migrating to Netlify/Vercel
+  adapter: undefined,
   experimental: {
     // Astro 6.0 preview: fixes type coercion in import.meta.env
     staticImportMetaEnv: true,
@@ -152,6 +155,9 @@ export default defineConfig({
     sourcemap: true,
   },
   image: {
+    service: {
+      entrypoint: 'astro/assets/services/sharp',
+    },
     domains: ['pretafitcr.com'],
     formats: ['webp', 'avif', 'jpeg'],
     quality: {
