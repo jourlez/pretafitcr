@@ -45,8 +45,13 @@ jobs:
           NODE_ENV: production
 
       - name: Create Sentry Release
-        if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+        continue-on-error: true
         run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "⚠️  Sentry not configured - skipping release creation"
+            exit 0
+          fi
+          
           # Install Sentry CLI
           npm install -g @sentry/cli
           
@@ -88,8 +93,13 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Deploy Sentry Release
-        if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+        continue-on-error: true
         run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "⚠️  Sentry not configured - skipping release deployment"
+            exit 0
+          fi
+          
           # Install Sentry CLI
           npm install -g @sentry/cli
           
