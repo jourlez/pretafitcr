@@ -1,11 +1,12 @@
 import * as Sentry from '@sentry/astro';
+import { PUBLIC_SENTRY_DSN } from 'astro:env/client';
 
-// Get environment variables
-const SENTRY_DSN = process.env.PUBLIC_SENTRY_DSN;
-const NODE_ENV = process.env.NODE_ENV || 'development';
+// Get environment variables (CLIENT-SIDE)
+const SENTRY_DSN = PUBLIC_SENTRY_DSN;
+const NODE_ENV = import.meta.env.MODE;
 const SENTRY_RELEASE =
-  process.env.SENTRY_RELEASE || `pretafit-${new Date().toISOString()}`;
-const IS_PRODUCTION = NODE_ENV === 'production';
+  import.meta.env.SENTRY_RELEASE || `pretafit-${new Date().toISOString()}`;
+const IS_PRODUCTION = import.meta.env.PROD;
 
 // Initialize Sentry for client-side (browser)
 Sentry.init({
@@ -27,7 +28,7 @@ Sentry.init({
   // Error Filtering
   beforeSend(event, _hint) {
     // Filter out development noise
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       return event;
     }
 

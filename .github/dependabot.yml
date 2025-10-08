@@ -42,9 +42,6 @@ updates:
       types:
         patterns:
           - "@types/*"
-    # Security updates should be merged automatically
-    auto-merge:
-      dependency-type: "security-updates"
 
   # GitHub Actions
   - package-ecosystem: "github-actions"

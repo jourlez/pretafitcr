@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { type LCPMetric, type CLSMetric } from 'web-vitals';
+import {
+  type LCPMetric,
+  type CLSMetric,
+  onCLS,
+  onFCP,
+  onLCP,
+  onTTFB,
+  onINP,
+} from 'web-vitals';
 import * as Sentry from '@sentry/astro';
 import { logger } from '../logger';
 import {
@@ -17,18 +25,12 @@ import {
 } from '../webVitals';
 
 // Mock web-vitals library
-const mockOnCLS = vi.fn();
-const mockOnFCP = vi.fn();
-const mockOnLCP = vi.fn();
-const mockOnTTFB = vi.fn();
-const mockOnINP = vi.fn();
-
 vi.mock('web-vitals', () => ({
-  onCLS: mockOnCLS,
-  onFCP: mockOnFCP,
-  onLCP: mockOnLCP,
-  onTTFB: mockOnTTFB,
-  onINP: mockOnINP,
+  onCLS: vi.fn(),
+  onFCP: vi.fn(),
+  onLCP: vi.fn(),
+  onTTFB: vi.fn(),
+  onINP: vi.fn(),
 }));
 
 // Mock Sentry
@@ -49,6 +51,11 @@ vi.mock('../logger', () => ({
 
 describe('webVitals.ts', () => {
   // Get typed mocks
+  const mockOnCLS = vi.mocked(onCLS);
+  const mockOnFCP = vi.mocked(onFCP);
+  const mockOnLCP = vi.mocked(onLCP);
+  const mockOnTTFB = vi.mocked(onTTFB);
+  const mockOnINP = vi.mocked(onINP);
   const mockCaptureMessage = vi.mocked(Sentry.captureMessage);
   const mockCaptureException = vi.mocked(Sentry.captureException);
   const mockLogger = vi.mocked(logger);

@@ -6,6 +6,10 @@ import {
   type BreadcrumbItem,
 } from '../data/businessInfo';
 import logoImage from '../assets/images/logo-pretafit.webp';
+import {
+  PUBLIC_GOOGLE_VERIFICATION,
+  PUBLIC_BING_VERIFICATION,
+} from 'astro:env/client';
 
 interface Props {
   title?: string;
@@ -37,6 +41,10 @@ const webPageSchema = generateWebPageSchema(
 const breadcrumbSchema = breadcrumbs
   ? generateBreadcrumbSchema(breadcrumbs, baseUrl)
   : null;
+
+// Search engine verification codes (optional)
+const googleVerification = PUBLIC_GOOGLE_VERIFICATION?.trim() || '';
+const bingVerification = PUBLIC_BING_VERIFICATION?.trim() || '';
 ---
 
 <!doctype html>
@@ -94,11 +102,17 @@ const breadcrumbSchema = breadcrumbs
       content="black-translucent"
     />
 
-    <!-- Search Engine Verification -->
-    <meta
-      name="google-site-verification"
-      content="REPLACE_WITH_ACTUAL_VERIFICATION_CODE"
-    />
+    <!-- Search Engine Verification (optional) -->
+    {
+      googleVerification && (
+        <meta name="google-site-verification" content={googleVerification} />
+      )
+    }
+    {
+      bingVerification && (
+        <meta name="msvalidate.01" content={bingVerification} />
+      )
+    }
 
     <!-- Preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

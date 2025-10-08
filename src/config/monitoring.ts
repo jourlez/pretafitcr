@@ -4,6 +4,14 @@
  */
 
 import { logger } from '../utils/logger.js';
+import {
+  ALERT_EMAIL,
+  SLACK_WEBHOOK_URL,
+  ALERT_PHONE,
+  SENTRY_DSN,
+  SENTRY_AUTH_TOKEN,
+  ENVIRONMENT,
+} from 'astro:env/server';
 
 // Types for monitoring
 interface WebVitalMetric {
@@ -127,9 +135,9 @@ export const MONITORING_CONFIG = {
   alerting: {
     // Alert channels
     channels: {
-      email: process.env.ALERT_EMAIL || 'alerts@pretafit.com',
-      slack: process.env.SLACK_WEBHOOK_URL,
-      sms: process.env.ALERT_PHONE,
+      email: ALERT_EMAIL || 'alerts@pretafit.com',
+      slack: SLACK_WEBHOOK_URL,
+      sms: ALERT_PHONE,
     },
 
     // Alert escalation
@@ -163,10 +171,16 @@ export function initializeMonitoring() {
     );
   }
 
-  // Validate environment variables
-  const requiredEnvVars = ['SENTRY_DSN', 'SENTRY_AUTH_TOKEN', 'ENVIRONMENT'];
+  // Validate environment variables (using astro:env/server)
+  const envVars = {
+    SENTRY_DSN,
+    SENTRY_AUTH_TOKEN,
+    ENVIRONMENT,
+  };
 
-  const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+  const missingVars = Object.entries(envVars)
+    .filter(([, value]) => !value)
+    .map(([key]) => key);
 
   if (missingVars.length > 0) {
     logger.warn(
@@ -395,11 +409,11 @@ function triggerAlert(alert: PerformanceAlert) {
 export function generateMonitoringReport() {
   const report = {
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development',
+    environment: ENVIRONMENT || 'development',
     monitoring: {
       sentry: {
-        configured: !!process.env.SENTRY_DSN,
-        environment: process.env.SENTRY_ENVIRONMENT || 'development',
+        configured: !!SENTRY_DSN,
+        environment: ENVIRONMENT || 'development',
       },
       webVitals: {
         tracking: true,
@@ -415,10 +429,10 @@ export function generateMonitoringReport() {
       },
     },
     readiness: {
-      errorTracking: !!process.env.SENTRY_DSN,
+      errorTracking: !!SENTRY_DSN,
       performanceMonitoring: true,
       uptimeMonitoring: true,
-      alertingConfigured: !!process.env.ALERT_EMAIL,
+      alertingConfigured: !!ALERT_EMAIL,
     },
   };
 

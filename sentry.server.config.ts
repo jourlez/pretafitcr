@@ -1,10 +1,15 @@
 import * as Sentry from '@sentry/astro';
+import {
+  SENTRY_DSN as SERVER_SENTRY_DSN,
+  ENVIRONMENT,
+  SENTRY_RELEASE as SERVER_SENTRY_RELEASE,
+} from 'astro:env/server';
 
-// Get environment variables
-const SENTRY_DSN = process.env.SENTRY_DSN;
-const NODE_ENV = process.env.NODE_ENV || 'development';
+// Get environment variables (using astro:env/server)
+const SENTRY_DSN = SERVER_SENTRY_DSN;
+const NODE_ENV = ENVIRONMENT;
 const SENTRY_RELEASE =
-  process.env.SENTRY_RELEASE || `pretafit-${new Date().toISOString()}`;
+  SERVER_SENTRY_RELEASE || `pretafit-${new Date().toISOString()}`;
 const IS_PRODUCTION = NODE_ENV === 'production';
 
 // Initialize Sentry for server-side (Node.js)
@@ -26,7 +31,7 @@ Sentry.init({
   // Error Filtering
   beforeSend(event, _hint) {
     // Skip in development
-    if (process.env.NODE_ENV === 'development') {
+    if (NODE_ENV === 'development') {
       return event;
     }
 
