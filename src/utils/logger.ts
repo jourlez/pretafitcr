@@ -43,7 +43,6 @@ if (typeof window === 'undefined') {
   // Server-side: Use Pino with Sentry breadcrumbs
   // Dynamic import for server-only code
   const pinoModule = await import('pino');
-  // @ts-expect-error - pino module structure varies between versions
   const pino = pinoModule.default || pinoModule;
 
   serverLogger = pino({

@@ -265,11 +265,39 @@ npm run test:e2e:headed # E2E tests in headed mode
 npm run test:ui         # Unit tests with Vitest UI
 ```
 
-## 📚 Documentation
+## � Deployment
+
+PretaFit CR uses **Netlify** as the primary production deployment platform with backup options for redundancy.
+
+### Quick Deploy
+
+```bash
+# Production deployment (Netlify auto-deploys on push to main)
+git push origin main
+
+# Emergency backup deploy (Vercel)
+npm i -g vercel && vercel --prod
+```
+
+### Deployment Platforms
+
+- **🎯 Primary (Production)**: Netlify → https://pretafitcr.com
+- **🔄 Preview**: GitHub Pages → Pull request previews
+- **💾 Backup**: Vercel → Alternative deployment
+
+**Complete deployment documentation**: See **[Deployment Strategy](docs/deployment-strategy.md)** for:
+
+- Platform comparison and recommendations
+- Environment variable setup for each platform
+- Deployment workflows and troubleshooting
+- Security headers configuration
+
+## �📚 Documentation
 
 ### For Developers
 
 - **[Contributing Guide](CONTRIBUTING.md)**: Complete setup and development guide
+- **[Deployment Strategy](docs/deployment-strategy.md)**: Multi-platform deployment guide
 - **[Testing Strategy](docs/testing-strategy.md)**: When to use unit vs E2E tests
 - **[API Documentation](docs/api/)**: Comprehensive utility function docs
 

@@ -55,6 +55,10 @@ export default defineConfig({
   site: 'https://pretafitcr.com',
   base: '/',
   output: 'static',
+  experimental: {
+    // Astro 6.0 preview: fixes type coercion in import.meta.env
+    staticImportMetaEnv: true,
+  },
   integrations: [
     sitemap({
       changefreq: 'weekly',
