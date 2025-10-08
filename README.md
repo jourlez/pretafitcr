@@ -18,6 +18,10 @@ cd pretafitcr
 npm install
 npx playwright install --with-deps  # Install E2E test browsers (required)
 
+# Configure environment (optional for development)
+cp .env.example .env                # Copy environment template
+# Edit .env with your local configuration
+
 # Development
 npm run dev          # Start development server at http://localhost:4321
 npm run bulletproof  # Run all quality checks (format + check + lint + test)
@@ -297,6 +301,7 @@ npm i -g vercel && vercel --prod
 ### For Developers
 
 - **[Contributing Guide](CONTRIBUTING.md)**: Complete setup and development guide
+- **[Environment Variables Guide](docs/environment-variables-guide.md)**: Type-safe env var configuration
 - **[Deployment Strategy](docs/deployment-strategy.md)**: Multi-platform deployment guide
 - **[Testing Strategy](docs/testing-strategy.md)**: When to use unit vs E2E tests
 - **[API Documentation](docs/api/)**: Comprehensive utility function docs

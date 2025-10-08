@@ -252,6 +252,7 @@
 </style>
 
 <script>
+  import { PUBLIC_GOOGLE_FORM_URL } from 'astro:env/client';
   import {
     validateContactForm,
     checkHoneypot,
@@ -399,7 +400,7 @@
 
     try {
       // Get Google Form URL from environment variable
-      const googleFormUrl = import.meta.env.PUBLIC_GOOGLE_FORM_URL;
+      const googleFormUrl = PUBLIC_GOOGLE_FORM_URL;
 
       if (googleFormUrl) {
         // Submit to Google Forms

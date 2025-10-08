@@ -23,9 +23,24 @@ Welcome to PretaFit CR! This guide will help you set up your development environ
 
    ```bash
    npm install
+   npx playwright install --with-deps  # Install E2E test browsers
    ```
 
-3. **Start development server:**
+3. **Configure environment (optional):**
+
+   ```bash
+   cp .env.example .env
+   # Edit .env with your local configuration
+   ```
+
+   > **📖 See**: [Environment Variables Guide](docs/environment-variables-guide.md) for complete documentation on the `astro:env` system.
+
+   **Most features work without environment variables** - the app has sensible defaults. Configure only if you need:
+   - Sentry error tracking
+   - Google Forms integration
+   - Search engine verification
+
+4. **Start development server:**
 
    ```bash
    npm run dev
@@ -33,7 +48,7 @@ Welcome to PretaFit CR! This guide will help you set up your development environ
 
    The site will be available at `http://localhost:4321`
 
-4. **Verify setup:**
+5. **Verify setup:**
    ```bash
    npm run bulletproof  # Runs all quality checks
    ```

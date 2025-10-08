@@ -72,13 +72,14 @@ export const securityHeaders = {
 };
 
 // Environment Variable Validation
-export const requiredEnvVars = [
-  'PUBLIC_SENTRY_DSN',
-  'SENTRY_ORG',
-  'SENTRY_PROJECT',
-] as const;
+// Note: Variables in astro:env schema (PUBLIC_SENTRY_DSN, SENTRY_AUTH_TOKEN, etc.)
+// are validated by Astro's built-in validateSecrets. This only checks build-time
+// variables that cannot be managed by astro:env (e.g., Sentry CLI configuration).
+export const requiredEnvVars = ['SENTRY_ORG', 'SENTRY_PROJECT'] as const;
 
-export const sensitiveEnvVars = ['SENTRY_AUTH_TOKEN'] as const;
+// Sensitive variables are now managed by astro:env with 'secret' access
+// This check remains for legacy compatibility
+export const sensitiveEnvVars = [] as const;
 
 /**
  * Validate that all required environment variables are present

@@ -6,6 +6,10 @@ import {
   type BreadcrumbItem,
 } from '../data/businessInfo';
 import logoImage from '../assets/images/logo-pretafit.webp';
+import {
+  PUBLIC_GOOGLE_VERIFICATION,
+  PUBLIC_BING_VERIFICATION,
+} from 'astro:env/client';
 
 interface Props {
   title?: string;
@@ -39,9 +43,8 @@ const breadcrumbSchema = breadcrumbs
   : null;
 
 // Search engine verification codes (optional)
-const googleVerification =
-  import.meta.env.PUBLIC_GOOGLE_VERIFICATION?.trim() || '';
-const bingVerification = import.meta.env.PUBLIC_BING_VERIFICATION?.trim() || '';
+const googleVerification = PUBLIC_GOOGLE_VERIFICATION?.trim() || '';
+const bingVerification = PUBLIC_BING_VERIFICATION?.trim() || '';
 ---
 
 <!doctype html>

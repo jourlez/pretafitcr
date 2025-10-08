@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/astro';
+import { PUBLIC_SENTRY_DSN } from 'astro:env/client';
 
-// Get environment variables (CLIENT-SIDE - must use import.meta.env)
-const SENTRY_DSN = import.meta.env.PUBLIC_SENTRY_DSN;
+// Get environment variables (CLIENT-SIDE)
+const SENTRY_DSN = PUBLIC_SENTRY_DSN;
 const NODE_ENV = import.meta.env.MODE;
 const SENTRY_RELEASE =
   import.meta.env.SENTRY_RELEASE || `pretafit-${new Date().toISOString()}`;

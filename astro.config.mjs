@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import sentry from '@sentry/astro';
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -58,6 +58,78 @@ export default defineConfig({
   experimental: {
     // Astro 6.0 preview: fixes type coercion in import.meta.env
     staticImportMetaEnv: true,
+  },
+  // Environment variable schema with type-safe validation
+  env: {
+    schema: {
+      // Client-side public variables (accessible via astro:env/client)
+      PUBLIC_GOOGLE_VERIFICATION: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+        default: '',
+      }),
+      PUBLIC_BING_VERIFICATION: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+        default: '',
+      }),
+      PUBLIC_GOOGLE_FORM_URL: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+        default: '',
+      }),
+      PUBLIC_SENTRY_DSN: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+        default: '',
+      }),
+
+      // Server-side public variables (accessible via astro:env/server)
+      SENTRY_RELEASE: envField.string({
+        context: 'server',
+        access: 'public',
+        optional: true,
+        default: `pretafit-${new Date().toISOString()}`,
+      }),
+      ENVIRONMENT: envField.string({
+        context: 'server',
+        access: 'public',
+        optional: true,
+        default: 'development',
+      }),
+
+      // Server-side secret variables (accessible via astro:env/server)
+      ALERT_EMAIL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      SLACK_WEBHOOK_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      ALERT_PHONE: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      SENTRY_DSN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      SENTRY_AUTH_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+    },
+    validateSecrets: true,
   },
   integrations: [
     sitemap({
