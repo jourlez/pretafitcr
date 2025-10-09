@@ -37,7 +37,6 @@ Welcome to PretaFit CR! This guide will help you set up your development environ
 
    **Most features work without environment variables** - the app has sensible defaults. Configure only if you need:
    - Sentry error tracking
-   - Google Forms integration
    - Search engine verification
 
 4. **Start development server:**

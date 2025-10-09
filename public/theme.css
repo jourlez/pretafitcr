@@ -370,7 +370,7 @@ a {
 .brand .logo {
   height: 48px;
   width: 180px;
-  background: url('/images/logo-pretafit.webp') center/contain no-repeat;
+  background: url('/optimized/logo-pretafit.webp') center/contain no-repeat;
   border-radius: 4px;
 }
 .links {

@@ -31,15 +31,10 @@ const {
 const baseUrl = Astro.site?.href || 'https://pretafitcr.com';
 const canonicalURL = new URL(Astro.url.pathname, baseUrl);
 const fullImageURL = new URL(image, baseUrl).href;
-const structuredData = generateStructuredData(baseUrl);
-const webPageSchema = generateWebPageSchema(
-  title,
-  description,
-  Astro.url.pathname,
-  baseUrl
-);
+const structuredData = generateStructuredData();
+const webPageSchema = generateWebPageSchema(title, description, url, baseUrl);
 const breadcrumbSchema = breadcrumbs
-  ? generateBreadcrumbSchema(breadcrumbs, baseUrl)
+  ? generateBreadcrumbSchema(breadcrumbs)
   : null;
 
 // Search engine verification codes (optional)
@@ -151,6 +146,7 @@ const bingVerification = PUBLIC_BING_VERIFICATION?.trim() || '';
     }
 
     <!-- Favicon - PretaFit Logo -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

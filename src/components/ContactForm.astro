@@ -3,10 +3,9 @@
  * ContactForm Component
  *
  * Accessible, validated contact form with CSRF protection and rate limiting.
- * Uses Google Forms for form submissions (free, no limits).
+ * Form submissions are handled client-side with validation.
  *
- * Configuration: Set PUBLIC_GOOGLE_FORM_URL environment variable
- * Create a Google Form and use its submission URL
+ * Note: Configure a form backend for production use.
  */
 ---
 
@@ -252,7 +251,6 @@
 </style>
 
 <script>
-  import { PUBLIC_GOOGLE_FORM_URL } from 'astro:env/client';
   import {
     validateContactForm,
     checkHoneypot,
@@ -399,51 +397,18 @@
     submitButton.textContent = 'Enviando...';
 
     try {
-      // Get Google Form URL from environment variable
-      const googleFormUrl = PUBLIC_GOOGLE_FORM_URL;
+      // Simulate form submission for demo/development
+      // TODO: Configure a production form backend
+      logger.info('Form submission (demo mode)');
+      await new Promise(resolve => setTimeout(resolve, 1000));
 
-      if (googleFormUrl) {
-        // Submit to Google Forms
-        const formBody = new URLSearchParams({
-          'entry.name': validation.data.name,
-          'entry.email': validation.data.email,
-          'entry.phone': validation.data.phone || '',
-          'entry.message': validation.data.message,
-        });
-
-        // Submit to Google Forms (no-cors mode)
-        await fetch(googleFormUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: formBody.toString(),
-        });
-
-        // Google Forms always succeeds in no-cors mode
-        formState = {
-          status: 'success',
-          message: '¡Gracias! Tu mensaje ha sido enviado.',
-        };
-        showFormStatus('success', formState.message);
-        form.reset();
-        messageCount.textContent = '0 / 1000';
-      } else {
-        // Simulate success for development/testing
-        logger.warn(
-          'Google Form URL not configured. Set PUBLIC_GOOGLE_FORM_URL environment variable.'
-        );
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        formState = {
-          status: 'success',
-          message: '¡Gracias! Tu mensaje ha sido enviado (modo demo).',
-        };
-        showFormStatus('success', formState.message);
-        form.reset();
-        messageCount.textContent = '0 / 1000';
-      }
+      formState = {
+        status: 'success',
+        message: '¡Gracias! Tu mensaje ha sido recibido (modo demo).',
+      };
+      showFormStatus('success', formState.message);
+      form.reset();
+      messageCount.textContent = '0 / 1000';
     } catch {
       formState = {
         status: 'error',

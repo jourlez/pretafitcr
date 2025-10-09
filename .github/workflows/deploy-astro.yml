@@ -40,7 +40,7 @@ jobs:
         run: npm run build
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          PUBLIC_SENTRY_DSN: ${{ secrets.PUBLIC_SENTRY_DSN }}
           SENTRY_RELEASE: ${{ env.SENTRY_RELEASE }}
           NODE_ENV: production
 

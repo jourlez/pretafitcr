@@ -3,16 +3,9 @@
  *
  * Since the site uses static output mode (GitHub Pages), we can't use Astro Actions.
  * Instead, this provides client-side form validation and submission handling.
- *
- * Options for static sites:
- * 1. FormSpree (free tier available)
- * 2. Netlify Forms (if using Netlify)
- * 3. EmailJS (client-side email sending)
- * 4. Custom API endpoint
  */
 
 import { z } from 'zod';
-import { logger } from './logger';
 
 /**
  * Contact form schema
@@ -93,40 +86,6 @@ export function validateNewsletterForm(
       return { success: false, errors };
     }
     return { success: false, errors: { _form: 'Error de validación' } };
-  }
-}
-
-/**
- * Submit form to FormSpree (static form backend)
- * Sign up at https://formspree.io/ for free tier
- */
-export async function submitToFormSpree(
-  formId: string,
-  data: ContactFormData
-): Promise<{ success: boolean; message: string }> {
-  try {
-    const response = await fetch(`https://formspree.io/f/${formId}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      throw new Error('Error al enviar el formulario');
-    }
-
-    return {
-      success: true,
-      message: '¡Gracias! Tu mensaje ha sido enviado correctamente.',
-    };
-  } catch (error) {
-    logger.error({ err: error }, 'FormSpree error');
-    return {
-      success: false,
-      message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',
-    };
   }
 }
 

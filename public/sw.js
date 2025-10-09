@@ -227,8 +227,8 @@ self.addEventListener('push', event => {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/images/logo-pretafit.webp',
-      badge: '/images/logo-pretafit.webp',
+      icon: '/optimized/logo-pretafit.webp',
+      badge: '/optimized/logo-pretafit.webp',
       vibrate: [100, 50, 100],
       data: data.data,
     };

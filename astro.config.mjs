@@ -15,7 +15,6 @@ function validateProductionEnv() {
   // Optional integrations - warn if missing but don't block builds
   const optionalVars = {
     PUBLIC_SENTRY_DSN: 'Error tracking and performance monitoring',
-    PUBLIC_GOOGLE_FORM_URL: 'Contact form submissions',
   };
 
   const missingOptional = Object.entries(optionalVars).filter(
@@ -78,12 +77,6 @@ export default defineConfig({
         optional: true,
         default: '',
       }),
-      PUBLIC_GOOGLE_FORM_URL: envField.string({
-        context: 'client',
-        access: 'public',
-        optional: true,
-        default: '',
-      }),
       PUBLIC_SENTRY_DSN: envField.string({
         context: 'client',
         access: 'public',
@@ -106,21 +99,6 @@ export default defineConfig({
       }),
 
       // Server-side secret variables (accessible via astro:env/server)
-      ALERT_EMAIL: envField.string({
-        context: 'server',
-        access: 'secret',
-        optional: true,
-      }),
-      SLACK_WEBHOOK_URL: envField.string({
-        context: 'server',
-        access: 'secret',
-        optional: true,
-      }),
-      ALERT_PHONE: envField.string({
-        context: 'server',
-        access: 'secret',
-        optional: true,
-      }),
       SENTRY_DSN: envField.string({
         context: 'server',
         access: 'secret',
@@ -140,14 +118,26 @@ export default defineConfig({
       priority: 0.7,
       lastmod: new Date(),
     }),
-    sentry({
-      sourcemaps: {
-        include: ['./dist'],
-        ignore: ['node_modules'],
-        urlPrefix: '~/',
-        rewrite: false,
-      },
-    }),
+    // Only include Sentry integration if DSN is provided
+    // This prevents initialization errors and 400 responses in development
+    ...(process.env.PUBLIC_SENTRY_DSN
+      ? [
+          sentry({
+            project: 'pretafitcr',
+            org: 'pretafit',
+            authToken: process.env.SENTRY_AUTH_TOKEN,
+            sourcemaps: {
+              // Only upload source maps if SENTRY_AUTH_TOKEN is set
+              // This prevents 404 errors when loading source maps in production
+              enabled: !!process.env.SENTRY_AUTH_TOKEN,
+              include: ['./dist'],
+              ignore: ['node_modules'],
+              urlPrefix: '~/',
+              rewrite: false,
+            },
+          }),
+        ]
+      : []),
   ],
   build: {
     format: 'directory',

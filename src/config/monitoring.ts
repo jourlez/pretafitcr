@@ -4,14 +4,7 @@
  */
 
 import { logger } from '../utils/logger.js';
-import {
-  ALERT_EMAIL,
-  SLACK_WEBHOOK_URL,
-  ALERT_PHONE,
-  SENTRY_DSN,
-  SENTRY_AUTH_TOKEN,
-  ENVIRONMENT,
-} from 'astro:env/server';
+import { SENTRY_DSN, SENTRY_AUTH_TOKEN, ENVIRONMENT } from 'astro:env/server';
 
 // Types for monitoring
 interface WebVitalMetric {
@@ -128,31 +121,6 @@ export const MONITORING_CONFIG = {
     slaThresholds: {
       target: 99.9, // 99.9% uptime
       responseTime: 2000, // ms - 2 second max response time
-    },
-  },
-
-  // Alert configuration
-  alerting: {
-    // Alert channels
-    channels: {
-      email: ALERT_EMAIL || 'alerts@pretafit.com',
-      slack: SLACK_WEBHOOK_URL,
-      sms: ALERT_PHONE,
-    },
-
-    // Alert escalation
-    escalation: {
-      immediate: ['email'], // Immediate notifications
-      critical: ['email', 'slack'], // Critical alerts
-      emergency: ['email', 'slack', 'sms'], // Emergency alerts
-    },
-
-    // Alert thresholds
-    thresholds: {
-      downtime: 60, // seconds - alert after 1 minute downtime
-      slowResponse: 5000, // ms - alert if response > 5 seconds
-      errorSpike: 10, // errors per minute
-      performanceDrop: 20, // % performance degradation
     },
   },
 };
@@ -384,6 +352,7 @@ function checkPerformanceThreshold(metric: WebVitalMetric) {
 
 /**
  * Trigger monitoring alert
+ * Logs performance threshold violations to Sentry via logger
  */
 function triggerAlert(alert: PerformanceAlert) {
   logger.warn(
@@ -398,9 +367,6 @@ function triggerAlert(alert: PerformanceAlert) {
     },
     'Performance alert triggered'
   );
-
-  // In production, this would trigger actual alerts
-  // via email, Slack, PagerDuty, etc.
 }
 
 /**
@@ -423,16 +389,12 @@ export function generateMonitoringReport() {
         endpoints: MONITORING_CONFIG.healthChecks,
         sla: MONITORING_CONFIG.availabilityMonitoring.slaThresholds,
       },
-      alerting: {
-        channels: Object.keys(MONITORING_CONFIG.alerting.channels),
-        thresholds: MONITORING_CONFIG.alerting.thresholds,
-      },
     },
     readiness: {
       errorTracking: !!SENTRY_DSN,
       performanceMonitoring: true,
       uptimeMonitoring: true,
-      alertingConfigured: !!ALERT_EMAIL,
+      sentryConfigured: !!SENTRY_DSN && !!SENTRY_AUTH_TOKEN,
     },
   };
 

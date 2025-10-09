@@ -17,6 +17,8 @@ Sentry.init({
   dsn: SENTRY_DSN,
   environment: NODE_ENV,
   release: SENTRY_RELEASE,
+  // Adds request headers and IP for users
+  sendDefaultPii: true,
 
   // Performance monitoring configuration
   tracesSampleRate: IS_PRODUCTION ? 0.1 : 1.0, // 10% in prod, 100% in dev

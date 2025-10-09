@@ -7,11 +7,10 @@ import {
   sanitizeInput,
   checkHoneypot,
   getUserIdentifier,
-  submitToFormSpree,
   formRateLimiter,
 } from '../formHandling';
 
-// Mock fetch for FormSpree tests
+// Mock fetch
 global.fetch = vi.fn();
 
 // Mock logger
@@ -367,116 +366,6 @@ describe('formHandling.ts', () => {
 
         // Restore original function
         newsletterSchema.parse = originalParse;
-      });
-    });
-
-    describe('FormSpree Integration', () => {
-      afterEach(() => {
-        vi.mocked(fetch).mockRestore();
-      });
-
-      it('should successfully submit to FormSpree', async () => {
-        const mockResponse = {
-          ok: true,
-          json: vi.fn().mockResolvedValue({ success: true }),
-        } as unknown as Response;
-        vi.mocked(fetch).mockResolvedValue(mockResponse);
-
-        const formData = {
-          name: 'John Doe',
-          email: 'john@example.com',
-          message: 'Test message',
-        };
-
-        const result = await submitToFormSpree('test-form-id', formData);
-
-        expect(fetch).toHaveBeenCalledWith(
-          'https://formspree.io/f/test-form-id',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData),
-          }
-        );
-
-        expect(result).toEqual({
-          success: true,
-          message: '¡Gracias! Tu mensaje ha sido enviado correctamente.',
-        });
-      });
-
-      it('should handle FormSpree server errors', async () => {
-        const mockResponse = {
-          ok: false,
-          status: 500,
-        } as unknown as Response;
-        vi.mocked(fetch).mockResolvedValue(mockResponse);
-
-        const formData = {
-          name: 'John Doe',
-          email: 'john@example.com',
-          message: 'Test message',
-        };
-
-        const result = await submitToFormSpree('test-form-id', formData);
-
-        expect(result).toEqual({
-          success: false,
-          message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',
-        });
-      });
-
-      it('should handle network errors', async () => {
-        vi.mocked(fetch).mockRejectedValue(new Error('Network error'));
-
-        const formData = {
-          name: 'John Doe',
-          email: 'john@example.com',
-          message: 'Test message',
-        };
-
-        const result = await submitToFormSpree('test-form-id', formData);
-
-        expect(result).toEqual({
-          success: false,
-          message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',
-        });
-      });
-
-      it('should handle timeout errors', async () => {
-        vi.mocked(fetch).mockRejectedValue(new Error('Request timeout'));
-
-        const formData = {
-          name: 'John Doe',
-          email: 'john@example.com',
-          message: 'Test message',
-        };
-
-        const result = await submitToFormSpree('test-form-id', formData);
-
-        expect(result).toEqual({
-          success: false,
-          message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',
-        });
-      });
-
-      it('should handle CORS errors', async () => {
-        vi.mocked(fetch).mockRejectedValue(new Error('CORS error'));
-
-        const formData = {
-          name: 'John Doe',
-          email: 'john@example.com',
-          message: 'Test message',
-        };
-
-        const result = await submitToFormSpree('test-form-id', formData);
-
-        expect(result).toEqual({
-          success: false,
-          message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',
-        });
       });
     });
 
