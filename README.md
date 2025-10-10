@@ -271,7 +271,7 @@ npm run test:ui         # Unit tests with Vitest UI
 
 ## � Deployment
 
-PretaFit CR uses **Netlify** as the primary production deployment platform with backup options for redundancy.
+PretaFit CR is deployed on **Netlify** with Git integration for automatic deployments.
 
 ### Quick Deploy
 
@@ -279,22 +279,56 @@ PretaFit CR uses **Netlify** as the primary production deployment platform with 
 # Production deployment (Netlify auto-deploys on push to main)
 git push origin main
 
-# Emergency backup deploy (Vercel)
-npm i -g vercel && vercel --prod
+# Netlify detects changes and automatically:
+# 1. Runs npm ci (install dependencies)
+# 2. Runs npm run build (builds site)
+# 3. Deploys to production (https://pretafitcr.com)
+# 4. Invalidates CDN cache
 ```
 
-### Deployment Platforms
+### Deployment Platform
 
-- **🎯 Primary (Production)**: Netlify → https://pretafitcr.com
-- **🔄 Preview**: GitHub Pages → Pull request previews
-- **💾 Backup**: Vercel → Alternative deployment
+- **🎯 Production**: Netlify → https://pretafitcr.com
+- **🔄 Preview Deploys**: Automatic for all pull requests
+- **📊 Dashboard**: https://app.netlify.com
 
-**Complete deployment documentation**: See **[Deployment Strategy](docs/deployment-strategy.md)** for:
+### Features
 
-- Platform comparison and recommendations
-- Environment variable setup for each platform
-- Deployment workflows and troubleshooting
-- Security headers configuration
+- ✅ **Automatic Deployments**: Push to `main` triggers production deploy
+- ✅ **Preview Deploys**: Every PR gets a unique preview URL
+- ✅ **Instant Rollbacks**: One-click rollback to any previous deploy
+- ✅ **Netlify Forms**: Native form handling with spam protection
+- ✅ **Edge CDN**: Fast global content delivery
+- ✅ **SSL**: Automatic HTTPS for custom domain
+
+### Environment Variables
+
+**Strategy**: All secrets managed in **GitHub Secrets** (not Netlify dashboard)
+
+- **Location**: Repository → Settings → Secrets and variables → Actions
+- **Access**: Netlify automatically uses these via GitHub integration
+- **Benefits**: Single source of truth, easier updates, consistent across environments
+
+**Required Secrets** (for production):
+
+```bash
+PUBLIC_SENTRY_DSN     # Client-side error tracking
+SENTRY_DSN            # Server-side error tracking
+SENTRY_AUTH_TOKEN     # Source map uploads
+SENTRY_ORG=pretafit
+SENTRY_PROJECT=pretafitcr
+```
+
+See **[Environment Variables Guide](docs/environment-variables-guide.md)** for complete setup instructions.
+
+**Complete deployment documentation**:
+
+- **[Netlify Setup TL;DR](docs/netlify-setup-tldr.md)**: 5-minute quick start ⭐ **Start Here**
+- **[Netlify Setup Checklist](docs/netlify-setup-checklist.md)**: Step-by-step setup guide
+- **[GitHub Secrets Guide](docs/github-secrets-guide.md)**: Environment variables management
+- **[Netlify Migration Guide](docs/netlify-migration-guide.md)**: Migration from GitHub Pages
+- **[Deployment Strategy](docs/deployment-strategy.md)**: Complete deployment documentation
+- **[Form Handling Guide](docs/form-handling-guide.md)**: Netlify Forms integration
 
 ## �📚 Documentation
 

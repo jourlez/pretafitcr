@@ -1,6 +1,92 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Forms', () => {
+  test.describe('Netlify Forms Integration', () => {
+    test('should have data-netlify attribute', async ({ page }) => {
+      await page.goto('/');
+
+      const form = page.locator('form[name="contact"]').first();
+
+      if ((await form.count()) > 0) {
+        const hasNetlifyAttr = await form.getAttribute('data-netlify');
+        expect(hasNetlifyAttr).toBe('true');
+      }
+    });
+
+    test('should have correct form name', async ({ page }) => {
+      await page.goto('/');
+
+      const form = page.locator('form').first();
+
+      if ((await form.count()) > 0) {
+        const formName = await form.getAttribute('name');
+        expect(formName).toBe('contact');
+      }
+    });
+
+    test('should have POST method', async ({ page }) => {
+      await page.goto('/');
+
+      const form = page.locator('form[name="contact"]').first();
+
+      if ((await form.count()) > 0) {
+        const method = await form.getAttribute('method');
+        expect(method?.toUpperCase()).toBe('POST');
+      }
+    });
+
+    test('should have hidden form-name field', async ({ page }) => {
+      await page.goto('/');
+
+      const form = page.locator('form[name="contact"]').first();
+
+      if ((await form.count()) > 0) {
+        const formNameField = form.locator(
+          'input[name="form-name"][type="hidden"]'
+        );
+        expect(await formNameField.count()).toBeGreaterThan(0);
+
+        const value = await formNameField.getAttribute('value');
+        expect(value).toBe('contact');
+      }
+    });
+
+    test('should have Netlify honeypot field', async ({ page }) => {
+      await page.goto('/');
+
+      const form = page.locator('form[name="contact"]').first();
+
+      if ((await form.count()) > 0) {
+        // Check for data-netlify-honeypot attribute
+        const honeypotAttr = await form.getAttribute('data-netlify-honeypot');
+        expect(honeypotAttr).toBe('bot-field');
+
+        // Check for bot-field honeypot input
+        const botField = form.locator('input[name="bot-field"]');
+        expect(await botField.count()).toBeGreaterThan(0);
+
+        // Verify it's hidden or visually hidden
+        const isHidden = await botField.isHidden();
+        expect(isHidden).toBe(true);
+      }
+    });
+
+    test('should have additional honeypot field', async ({ page }) => {
+      await page.goto('/');
+
+      const form = page.locator('form[name="contact"]').first();
+
+      if ((await form.count()) > 0) {
+        // Check for _gotcha honeypot (additional spam protection)
+        const gotchaField = form.locator('input[name="_gotcha"]');
+        expect(await gotchaField.count()).toBeGreaterThan(0);
+
+        const isHidden = await gotchaField.isHidden();
+        expect(isHidden).toBe(true);
+      }
+    });
+  });
+
   test('should display contact form', async ({ page }) => {
     await page.goto('/');
 

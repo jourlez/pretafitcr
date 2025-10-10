@@ -1,0 +1,56 @@
+# Netlify Configuration
+# Build settings and deployment configuration for pretafitcr.com
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Netlify Forms Configuration
+[forms]
+  spam_protection = true
+
+# Security Headers for all routes
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Content Security Policy (CSP)
+    # Removed Google Forms domains (docs.google.com) from connect-src and form-action
+    # Using Netlify Forms instead of Google Forms
+    Content-Security-Policy = """
+      default-src 'self'; \
+      script-src 'self' 'unsafe-inline' https://browser.sentry-cdn.com; \
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
+      font-src 'self' https://fonts.gstatic.com; \
+      connect-src 'self' https://*.ingest.sentry.io; \
+      img-src 'self' data: https:; \
+      frame-ancestors 'none'; \
+      base-uri 'self'; \
+      form-action 'self';
+    """
+    
+    # HTTP Strict Transport Security (HSTS)
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    
+    # Prevent clickjacking
+    X-Frame-Options = "DENY"
+    
+    # Prevent MIME type sniffing
+    X-Content-Type-Options = "nosniff"
+    
+    # Referrer Policy
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    
+    # Permissions Policy - restrict access to browser features
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"
+    
+    # XSS Protection (legacy browsers)
+    X-XSS-Protection = "1; mode=block"
+
+# Redirects and rewrites (if needed in the future)
+# [[redirects]]
+#   from = "/old-path"
+#   to = "/new-path"
+#   status = 301

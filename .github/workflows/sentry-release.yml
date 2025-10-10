@@ -1,0 +1,76 @@
+name: Sentry Release
+
+# This workflow creates Sentry releases when Netlify deploys succeed
+# Trigger: Manual dispatch or webhook from Netlify
+# See: https://docs.netlify.com/site-deploys/notifications/#outgoing-webhooks
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Commit SHA for the release'
+        required: false
+        default: ''
+  repository_dispatch:
+    types: [netlify-deploy-succeeded]
+
+env:
+  SENTRY_RELEASE: ${{ github.event.inputs.commit_sha || github.sha }}
+
+jobs:
+  create-sentry-release:
+    name: Create Sentry Release
+    runs-on: ubuntu-latest
+    # Only run if Sentry is configured
+    if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+
+      - name: Create Sentry Release
+        continue-on-error: true
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "⚠️  Sentry not configured - skipping release creation"
+            exit 0
+          fi
+          
+          # Install Sentry CLI
+          curl -sL https://sentry.io/get-cli/ | bash
+          
+          # Create new release
+          sentry-cli releases new $SENTRY_RELEASE
+          
+          # Set release metadata
+          sentry-cli releases set-commits $SENTRY_RELEASE --auto
+          
+          # Note: Source maps are uploaded during build by Astro Sentry integration
+          
+          # Finalize release
+          sentry-cli releases finalize $SENTRY_RELEASE
+          
+          echo "✅ Sentry release $SENTRY_RELEASE created"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+
+      - name: Deploy Sentry Release
+        continue-on-error: true
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "⚠️  Sentry not configured - skipping release deployment"
+            exit 0
+          fi
+          
+          # Deploy release (mark as deployed)
+          sentry-cli releases deploys $SENTRY_RELEASE new --env production
+          
+          echo "🚀 Sentry release $SENTRY_RELEASE deployed to production"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}

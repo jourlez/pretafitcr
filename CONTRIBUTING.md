@@ -382,6 +382,88 @@ npm run test:coverage -- src/utils/yourFile.ts
 - **Discussions**: Questions and community support
 - **Code Review**: Submit PRs for feedback
 
+## 📦 Dependency Management
+
+### Updating Dependencies
+
+**Check for updates:**
+
+```bash
+npx npm-check-updates
+```
+
+**Update all dependencies:**
+
+```bash
+npx npm-check-updates -u
+npm install
+npm run bulletproof  # Run full test suite
+```
+
+### Update Strategy
+
+**Patch Updates (0.0.X):** Safe to apply immediately
+
+- Bug fixes and minor improvements
+- Update weekly or as needed
+
+**Minor Updates (0.X.0):** Test before applying
+
+- New features and improvements
+- Run full test suite to verify compatibility
+- Update monthly or quarterly
+
+**Major Updates (X.0.0):** Requires migration planning
+
+- Breaking changes possible
+- Review changelogs and migration guides
+- Test thoroughly in development
+- Schedule during low-activity periods
+
+### Security Audits
+
+**Run security audit:**
+
+```bash
+npm audit
+npm audit --production  # Production dependencies only
+```
+
+**Fix vulnerabilities:**
+
+```bash
+npm audit fix  # Automatic fixes
+npm audit fix --force  # Force major version updates
+```
+
+**Continuous monitoring:**
+
+- GitHub Dependabot: Automatic PRs for security updates
+- CI/CD pipeline: Audit runs on every commit
+- Production gate: Zero HIGH vulnerabilities required
+
+### Current Dependency Status
+
+Last updated: **October 7, 2025**
+
+- ✅ All dependencies at latest stable versions
+- ✅ Zero security vulnerabilities
+- ✅ 11 production dependencies
+- ✅ 19 development dependencies
+
+**Core Packages:**
+
+- Astro 5.14.1, TypeScript 5.9.3
+- Vitest 3.2.4, Playwright 1.56.0
+- ESLint 9.37.0, Prettier 3.6.2
+
+**Monitoring & Logging:**
+
+- Sentry 10.18.0, Pino 10.0.0
+- Web Vitals 5.1.0
+
+---
+
 ## 🎯 Project Goals
 
 PretaFit CR is an enterprise-grade fitness website with:

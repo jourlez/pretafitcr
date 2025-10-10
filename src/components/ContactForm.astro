@@ -20,19 +20,26 @@
 
     <form
       id="contact-form-element"
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      data-netlify-honeypot="bot-field"
       class="contact-form"
       novalidate
       aria-labelledby="contact-form-heading"
     >
-      <!-- Honeypot field for spam prevention (hidden from users) -->
+      <!-- Netlify Forms - Hidden fields for form detection -->
+      <input type="hidden" name="form-name" value="contact" />
+
+      <!-- Netlify-managed honeypot for spam prevention -->
       <input
         type="text"
-        name="_gotcha"
-        id="gotcha"
-        tabindex="-1"
-        autocomplete="off"
+        name="bot-field"
+        id="bot-field"
         class="honeypot-field"
         aria-hidden="true"
+        tabindex="-1"
+        autocomplete="off"
       />
 
       <div class="form-group">
@@ -126,6 +133,15 @@
   .contact-form {
     max-width: 600px;
     margin: 0 auto;
+  }
+
+  /* Hide honeypot field from users but not from bots */
+  .honeypot-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
   }
 
   .form-group {
@@ -335,8 +351,8 @@
   form?.addEventListener('submit', async e => {
     e.preventDefault();
 
-    // Check honeypot
-    const honeypot = (document.getElementById('gotcha') as HTMLInputElement)
+    // Check Netlify honeypot field
+    const honeypot = (document.getElementById('bot-field') as HTMLInputElement)
       ?.value;
     if (!checkHoneypot(honeypot)) {
       logger.warn('Honeypot triggered - possible spam');
@@ -397,19 +413,38 @@
     submitButton.textContent = 'Enviando...';
 
     try {
-      // Simulate form submission for demo/development
-      // TODO: Configure a production form backend
-      logger.info('Form submission (demo mode)');
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Submit to Netlify Forms
+      logger.info('Submitting form to Netlify');
+
+      // Convert FormData to URLSearchParams for Netlify Forms
+      const formParams = new URLSearchParams();
+      for (const [key, value] of formData.entries()) {
+        formParams.append(key, value.toString());
+      }
+
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formParams.toString(),
+      });
+
+      if (!response.ok) {
+        throw new Error('Form submission failed');
+      }
 
       formState = {
         status: 'success',
-        message: '¡Gracias! Tu mensaje ha sido recibido (modo demo).',
+        message:
+          '¡Gracias! Tu mensaje ha sido recibido. Te responderemos pronto.',
       };
       showFormStatus('success', formState.message);
       form.reset();
       messageCount.textContent = '0 / 1000';
-    } catch {
+    } catch (error) {
+      logger.error(
+        'Form submission error:',
+        error instanceof Error ? error.message : String(error)
+      );
       formState = {
         status: 'error',
         message: 'Error al enviar el mensaje. Por favor intenta de nuevo.',

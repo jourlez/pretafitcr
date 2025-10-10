@@ -1,8 +1,22 @@
-name: Deploy Astro to GitHub Pages
+name: Deploy Astro to GitHub Pages (ARCHIVED - Using Netlify Git Integration)
+
+# This workflow has been replaced by Netlify Git Integration
+# Netlify automatically builds and deploys when changes are pushed to main
+# Configuration: netlify.toml
+# Dashboard: https://app.netlify.com/
+
+# Keeping this file for reference and Sentry release creation
+# To use Netlify Git Integration:
+# 1. Connect your GitHub repo in Netlify dashboard
+# 2. Set build command: npm run build
+# 3. Set publish directory: dist
+# 4. Add environment variables in Netlify dashboard
+# 5. Netlify handles deployments automatically on push to main
 
 on:
-  push:
-    branches: [ main ]
+  # Disabled - Netlify handles deployments via Git integration
+  # push:
+  #   branches: [ main ]
   workflow_dispatch:
 
 permissions:

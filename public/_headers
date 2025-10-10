@@ -1,9 +1,11 @@
 # Netlify Headers Configuration
 # Security headers for all routes
+# Note: netlify.toml also contains headers - this file serves as backup/fallback
 
 /*
   # Content Security Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.ingest.sentry.io https://docs.google.com; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://docs.google.com;
+  # Updated for Netlify Forms - removed Google Forms (docs.google.com) from connect-src and form-action
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.ingest.sentry.io; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
   
   # HTTP Strict Transport Security
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload

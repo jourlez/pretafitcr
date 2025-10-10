@@ -4,6 +4,16 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     globals: true,
+    // Suppress Happy DOM fetch errors (ECONNREFUSED) during tests
+    // These occur when Happy DOM tries to preload resources but don't affect test results
+    onConsoleLog(log: string) {
+      if (
+        log.includes('ECONNREFUSED') ||
+        log.includes('Failed to preload resource')
+      ) {
+        return false;
+      }
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

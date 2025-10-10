@@ -44,18 +44,21 @@ function validateProductionEnv() {
 // Run validation before config export
 validateProductionEnv();
 
-// GitHub Pages (project page) deployment via Actions workflow
-// - site: full canonical URL (owner/repo)
-// - base: repository name (sub-path served at https://<owner>.github.io/<repo>/)
-// - output: static (default for Astro when building static content)
-// - outDir: use Astro default "dist" so the Actions workflow can upload ./dist
-// NOTE: If you change the repository name, update both `site` and `base`.
+// Netlify deployment with Git integration
+// - site: full canonical URL for SEO and absolute URLs
+// - base: '/' for custom domain (https://pretafitcr.com)
+// - output: 'static' for fast static site generation (no server required)
+// - adapter: undefined (static sites don't need adapters)
+// - Netlify configuration: netlify.toml in project root
+// - Build: npm run build → dist/ directory
+// - Forms: Netlify Forms via data-netlify attributes
+// - Headers: Security headers in netlify.toml
 export default defineConfig({
   site: 'https://pretafitcr.com',
   base: '/',
   output: 'static',
-  // Explicitly disable server-side adapters for GitHub Pages deployment
-  // Re-enable when migrating to Netlify/Vercel
+  // No adapter needed for static site generation
+  // Static sites work on all platforms (Netlify, Vercel, GitHub Pages, etc.)
   adapter: undefined,
   experimental: {
     // Astro 6.0 preview: fixes type coercion in import.meta.env
